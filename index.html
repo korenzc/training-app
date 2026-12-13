@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>יומן אימונים</title>
-<meta name="claude:search" content="A mobile training log app in Hebrew for a six-week strength, weightlifting and CrossFit block. Pick the week and day, log weight, reps and RPE for each set, run a rest timer, and record conditioning and metcon results. Includes personal records with estimated one-rep max for every lift, performance, double-under streak, handstand push-up and body-weight line charts, a weekly completion grid and a guide with alternatives and load management, like a gym workout tracker.">
+<meta name="claude:search" content="A mobile training log app in Hebrew for a six-week strength, weightlifting and CrossFit block. Pick the week and day, log weight, reps and RPE for each set, run a rest timer, and record conditioning and metcon results. Includes personal records with estimated one-rep max for every lift, performance, double-under streak, handstand push-up and body-weight, waist and neck line charts, a weekly completion grid and a guide with alternatives and load management, like a gym workout tracker.">
 <meta name="theme-color" content="#0b3b40">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -93,6 +93,7 @@ nav button.on{color:var(--teal)}
 .grid button.now{outline:2.5px solid var(--acc)}
 .big{font-size:clamp(34px,9vw,48px);font-weight:900;line-height:1;color:var(--teal)}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpis.two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .kpis>div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
 .kpis .big{direction:ltr;text-align:right;font-size:clamp(26px,7vw,44px)}
 .kpis small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
@@ -383,9 +384,9 @@ function skView(){
  return blk('du','רצף DU מקסימלי',D.du,'DU','<p class="note">נרשם אוטומטית משדה "רצף DU מקסימלי" בתרגול החבל בחמישי ובשישי.</p>')
  +blk('hs','Strict HSPU — חזרות ברצף',D.hs,'חזרות','<p class="note">נרשם אוטומטית מהסט הטוב ביותר באימון של חמישי (בסוגריים: סה״כ חזרות באימון). אימונים עם Pike HSPU מסומנים ולא נכנסים לגרף.</p>')
  +`<h2>הוספת בדיקה ידנית</h2><div class="card"><div class="frm"><select id="sks" aria-label="סקיל"><option value="du">רצף DU</option><option value="hspu">HSPU ברצף</option></select><input id="skv" class="txt" inputmode="numeric" placeholder="מספר" aria-label="מספר"><input id="skd" class="txt" type="date" value="${today}" aria-label="תאריך"><button class="btn" id="skadd">הוסף</button></div><p class="note" id="skmsg">למשל בדיקת מקסימום או רצף טוב באימון אחר.</p></div>`}
-function bwList(){return Object.values(S.bw).filter(x=>!x.del&&x.kg).sort((a,b)=>a.date<b.date?-1:1)}
+function bwList(){return Object.values(S.bw).filter(x=>!x.del&&(x.kg||x.waist||x.neck)).sort((a,b)=>a.date<b.date?-1:1)}
 function progress(){
- const seg=`<div class="seg">${[['rec','שיאים'],['perf','גרפים'],['sk','סקילים'],['bw','משקל']].map(([k2,l])=>`<button data-pt="${k2}" class="${ptab===k2?'on':''}">${l}</button>`).join('')}</div>`;
+ const seg=`<div class="seg">${[['rec','שיאים'],['perf','גרפים'],['sk','סקילים'],['bw','גוף']].map(([k2,l])=>`<button data-pt="${k2}" class="${ptab===k2?'on':''}">${l}</button>`).join('')}</div>`;
  return seg+(ptab==='rec'?recView():ptab==='perf'?perfView():ptab==='sk'?skView():bwView())}
 function recView(){
  const R=recs();
@@ -430,18 +431,27 @@ function perfView(){
  <h2>מטקון</h2><div class="card"><table><thead><tr><th>שבוע</th><th>פורמט</th><th>תוצאה</th></tr></thead><tbody>${mets}</tbody></table></div>
  <h2>אירובי (Zone 2)</h2><div class="card"><table><thead><tr><th>שבוע</th><th>מתוכנן</th><th>בפועל</th></tr></thead><tbody>${z2}</tbody></table></div>`}
 function bwView(){
- const L=bwList(),today=ymd(new Date());
+ const A=bwList(),today=ymd(new Date());const L=A.filter(x=>+x.kg>0);
  let hero='<p class="note" style="margin:0">הוסף שקילה ראשונה. הכי מדויק: בבוקר, אחרי שירותים ולפני אוכל.</p>';
  if(L.length){const last=L.at(-1),first=L[0];const dif=r1(last.kg-first.kg);
   const rec=L.filter(x=>pd(x.date)>=pd(addD(last.date,-28)));let rate=null;
   if(rec.length>=2&&(pd(rec.at(-1).date)-pd(rec[0].date))>=6*864e5){const xs=rec.map(x=>(pd(x.date)-pd(rec[0].date))/864e5),ys=rec.map(x=>+x.kg);const mx=xs.reduce((a,b)=>a+b)/xs.length,my=ys.reduce((a,b)=>a+b)/ys.length;let n=0,dd=0;xs.forEach((x,i)=>{n+=(x-mx)*(ys[i]-my);dd+=(x-mx)**2});rate=dd?Math.round(n/dd*7*100)/100:null}
-  const avg=L.map((x,i)=>{const from=pd(addD(x.date,-6));const win=L.filter(y=>pd(y.date)>=from&&pd(y.date)<=pd(x.date));return{x:+pd(x.date),y:r1(win.reduce((a,b)=>a+ +b.kg,0)/win.length)}});
+  const avg=L.map(x=>{const from=pd(addD(x.date,-6));const win=L.filter(y=>pd(y.date)>=from&&pd(y.date)<=pd(x.date));return{x:+pd(x.date),y:r1(win.reduce((a,b)=>a+ +b.kg,0)/win.length)}});
   CHD.bw={series:[{pts:L.map(x=>({x:+pd(x.date),y:+x.kg,t:`${dm(x.date)} · ${x.kg} kg`})),dots:1,faint:1},{pts:avg,line:1,lab:'ממוצע 7 ימים'}],unit:'kg'};
   hero=`<div class="kpis"><div><div class="big">${last.kg}</div><small>נוכחי (ק״ג) · ${dm(last.date)}</small></div><div><div class="big">${dif>0?'+':''}${dif}</div><small>שינוי מ‑${dm(first.date)}</small></div><div><div class="big">${rate===null?'–':(rate>0?'+':'')+rate}</div><small>קצב (ק״ג/שבוע, 4 שב׳)</small></div></div>
   <div class="card" style="margin-top:12px"><div class="cw" data-c="bw" role="img" aria-label="גרף משקל גוף"></div><p class="note">נקודות = שקילות · קו = ממוצע 7 ימים. לחיצה על הגרף לפרטים.</p></div>`}
- return `<h2>משקל גוף</h2>${hero}
- <div class="card"><div class="frm"><input id="bwd" class="txt" type="date" value="${today}" aria-label="תאריך"><input id="bwk" class="txt" inputmode="decimal" placeholder="משקל בק״ג" aria-label="משקל"><button class="btn" id="bwadd">שמור שקילה</button></div><p class="note" id="bwmsg"></p></div>
- ${L.length?`<div class="card"><table><thead><tr><th>תאריך</th><th>ק״ג</th><th>שינוי</th><th></th></tr></thead><tbody>${L.slice().reverse().slice(0,30).map((x,i,a)=>{const nx=a[i+1];const df=nx?r1(x.kg-nx.kg):'';return `<tr><td>${dm(x.date)}</td><td class="ltr"><b>${esc(x.kg)}</b></td><td class="ltr">${df===''?'':(df>0?'+':'')+df}</td><td style="width:44px"><button class="x" data-bwdel="bw_${esc(x.date)}" aria-label="מחק">×</button></td></tr>`}).join('')}</tbody></table></div>`:''}`}
+ const circ=(f,name)=>{const P=A.filter(x=>+x[f]>0);if(!P.length)return `<div class="card"><p class="note" style="margin:0">עדיין אין מדידות ${name}.</p></div>`;
+  const last=P.at(-1),first=P[0],df=r1(last[f]-first[f]);CHD[f]={series:[{pts:P.map(x=>({x:+pd(x.date),y:+x[f],t:`${dm(x.date)} · ${x[f]} cm`})),line:1,dots:1}],unit:'cm'};
+  return `<div class="kpis two"><div><div class="big">${last[f]}</div><small>נוכחי (ס״מ) · ${dm(last.date)}</small></div><div><div class="big">${df>0?'+':''}${df}</div><small>שינוי מ‑${dm(first.date)}</small></div></div>
+  <div class="card" style="margin-top:12px"><div class="cw" data-c="${f}" role="img" aria-label="גרף היקף ${name}"></div></div>`};
+ const f1=v=>v?esc(v):'–';
+ return `<h2>מדידה חדשה</h2>
+ <div class="card"><div class="frm"><input id="bwd" class="txt" type="date" value="${today}" aria-label="תאריך"><input id="bwk" class="txt" inputmode="decimal" placeholder="משקל (ק״ג)" aria-label="משקל"><input id="bww" class="txt" inputmode="decimal" placeholder="מותניים (ס״מ)" aria-label="היקף מותניים"><input id="bwn" class="txt" inputmode="decimal" placeholder="צוואר (ס״מ)" aria-label="היקף צוואר"><button class="btn" id="bwadd">שמור</button></div>
+ <p class="note" id="bwmsg">אפשר למלא רק חלק מהשדות. מותניים: בגובה הטבור, בסוף נשיפה רגילה. צוואר: מתחת לגרוגרת.</p></div>
+ <h2>משקל גוף</h2>${hero}
+ <h2>היקף מותניים</h2>${circ('waist','מותניים')}
+ <h2>היקף צוואר</h2>${circ('neck','צוואר')}
+ ${A.length?`<h2>היסטוריה</h2><div class="card"><table><thead><tr><th>תאריך</th><th>ק״ג</th><th>מותניים</th><th>צוואר</th><th></th></tr></thead><tbody>${A.slice().reverse().slice(0,40).map(x=>`<tr><td>${dm(x.date)}</td><td class="ltr"><b>${f1(x.kg)}</b></td><td class="ltr">${f1(x.waist)}</td><td class="ltr">${f1(x.neck)}</td><td style="width:44px"><button class="x" data-bwdel="bw_${esc(x.date)}" aria-label="מחק">×</button></td></tr>`).join('')}</tbody></table></div>`:''}`}
 // chart
 function nice(x){const p=10**Math.floor(Math.log10(x)),f=x/p;return (f<=1?1:f<=2?2:f<=2.5?2.5:f<=5?5:10)*p}
 function draw(el){const c=CHD[el.dataset.c];if(!c)return;const W=el.clientWidth;if(!W)return;const H=210,pl=42,pr=14,pt=14,pb=28;
@@ -493,7 +503,10 @@ document.addEventListener('click',e=>{
   touch(cur.w,cur.d);const y=scrollY;render();scrollTo(0,y);return}
  if(b.dataset.wu){const L=ensure(cur.w,cur.d);L.wu??={};L.wu[b.dataset.wu]=!L.wu[b.dataset.wu];touch(cur.w,cur.d);const y=scrollY;render();scrollTo(0,y);return}
  if(b.dataset.pt){ptab=b.dataset.pt;render();return}
- if(b.id==='bwadd'){const kg=parseFloat($('#bwk').value.replace(',','.')),dt=$('#bwd').value;if(!(kg>20&&kg<400)||!dt){$('#bwmsg').textContent='הזן משקל תקין.';return}const id='bw_'+dt;S.bw[id]={date:dt,kg:r1(kg),t:Date.now()};persist();push(id);render();return}
+ if(b.id==='bwadd'){const g=id=>{const v=parseFloat($(id).value.replace(',','.'));return v>0?r1(v):0};const kg=g('#bwk'),wa=g('#bww'),ne=g('#bwn'),dt=$('#bwd').value;
+  if(!dt||(!kg&&!wa&&!ne)){$('#bwmsg').textContent='הזן לפחות מדידה אחת.';return}
+  if((kg&&(kg<20||kg>400))||(wa&&(wa<40||wa>250))||(ne&&(ne<20||ne>80))){$('#bwmsg').textContent='אחד הערכים לא נראה תקין.';return}
+  const id='bw_'+dt,o=S.bw[id]&&!S.bw[id].del?{...S.bw[id]}:{date:dt};if(kg)o.kg=kg;if(wa)o.waist=wa;if(ne)o.neck=ne;o.t=Date.now();delete o.del;S.bw[id]=o;persist();push(id);render();return}
  if(b.dataset.bwdel){const id=b.dataset.bwdel;if(S.bw[id]){S.bw[id]={...S.bw[id],del:true,t:Date.now()};persist();push(id);render()}return}
  if(b.id==='pradd'){const n=$('#prn').value.trim(),kg=parseFloat($('#prk').value.replace(',','.')),rp=parseInt($('#prr').value)||1,dt=$('#prd').value;if(!n||!(kg>0)||!dt){$('#prmsg').textContent='מלא תרגיל, משקל ותאריך.';return}const id='pr_'+Date.now();S.pr[id]={name:n.slice(0,60),kg:r1(kg),reps:rp,date:dt,t:Date.now()};persist();push(id);render();return}
  if(b.id==='skadd'){const v=parseInt($('#skv').value),dt=$('#skd').value,sk=$('#sks').value;if(!(v>0)||!dt){$('#skmsg').textContent='הזן מספר ותאריך.';return}const id='sk_'+Date.now();S.sk[id]={skill:sk,v,date:dt,t:Date.now()};persist();push(id);render();return}
