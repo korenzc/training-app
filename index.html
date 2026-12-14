@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>יומן אימונים</title>
-<meta name="claude:search" content="A mobile training log app in Hebrew for a six-week strength, weightlifting and CrossFit block. Pick the week and day, log weight, reps and RPE for each set, run a rest timer, and record conditioning and metcon results. Each workout has a one-page summary of sets, reps, weights and records, and there is a log of past workouts. Includes personal records with estimated one-rep max for every lift, performance, double-under streak, handstand push-up and body-weight, waist and neck line charts, a weekly completion grid and a guide with alternatives and load management, like a gym workout tracker.">
+<meta name="claude:search" content="A mobile training log app in Hebrew for a six-week strength, weightlifting and CrossFit block. Pick the week and day, log weight, reps and RPE for each set, run a rest timer, and record conditioning and metcon results. Each workout has a one-page summary of sets, reps, weights, records, sleep, energy, recovery and session RPE, and there is a log of past workouts. Includes personal records with estimated one-rep max for every lift, performance, double-under streak, handstand push-up and body-weight, waist and neck line charts, a weekly completion grid and a guide with alternatives and load management, like a gym workout tracker.">
 <meta name="theme-color" content="#0b3b40">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -141,6 +141,14 @@ tr[data-sel]{cursor:pointer}tr[data-sel]:active{background:var(--soft)}
 .up{color:var(--teal);font-weight:700}
 .loglist button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:56px;border:0;border-bottom:1px solid var(--line);background:none;text-align:right;padding:8px 2px}
 .loglist button:last-child{border-bottom:0}
+.wlc>b{display:block;font-size:17px;margin-bottom:4px}
+.wl{padding:10px 0;border-bottom:1px solid var(--line)}.wl:last-child{border-bottom:0;padding-bottom:0}
+.wlh{display:flex;justify-content:space-between;align-items:baseline;font-weight:700}
+.wlh b{color:var(--teal);font-size:20px;direction:ltr}.wlh b small{font-size:13px;color:var(--mute)}
+.scale{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-top:8px}
+.scale button{height:44px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);font-weight:800;font-size:15px;padding:0}
+.scale button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:3px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -333,11 +341,20 @@ function session(){
  const cards=warm+groups.map(g=>`<section>${head(g.s,g.d,g.t)}${g.h}</section>`).join('');
  const pct=total?Math.round(done/total*100):0;
  return `<div class="card"><div class="hd"><div><div class="big">${pct}%</div><span class="tg">${done} מתוך ${total} סטים</span></div><span class="pill">${esc(L.date?('תאריך: '+L.date.split('-').reverse().join('/')):PH[w-1])}</span></div><div class="prog"><i style="width:${pct}%"></i></div></div>
+ ${wellCard(k(cur.w,cur.d),['sh','sq','en','rc'],'צ׳ק‑אין לפני האימון')}
  ${cur.w===6?'<div class="card alert"><b>שבוע הפחתה:</b> להפחית משקל כדי להגיע ל‑RPE 5–6. אין כשל ואין בדיקות מקסימום.</div>':''}
  ${P.notes?`<div class="card warm"><b>דגשים:</b> ${esc(P.notes)}</div>`:''}
  ${cards}
- <section><div class="sh"><h2>סיכום</h2></div><div class="card"><label for="note" style="font-weight:800">הערות לאימון</label><textarea id="note" placeholder="איך הרגשת, שינה, כאבים…">${esc(L.note||'')}</textarea></div>
+ <section><div class="sh"><h2>סיכום</h2></div>${wellCard(k(cur.w,cur.d),['rpe'])}<div class="card"><label for="note" style="font-weight:800">הערות לאימון</label><textarea id="note" placeholder="איך הרגשת, שינה, כאבים…">${esc(L.note||'')}</textarea></div>
  <button class="btn big ${L.done?'done':''}" id="fin">${L.done?'האימון הושלם ✓':'סיים אימון וצפה בסיכום'}</button>${L.t?`<button class="btn big alt" id="sumopen" style="margin-top:8px">סיכום אימון</button>`:''}</section>`}
+// ---- wellness
+const WLF={sh:['שעות שינה בלילה הקודם'],sq:['איכות שינה','גרועה','מצוינת'],en:['רמת אנרגיה לפני האימון','אין כוח','מלא אנרגיה'],rc:['התאוששות מהאימון הקודם','תפוס / כואב','רענן לגמרי'],rpe:['RPE כללי של האימון','קל מאוד','מקסימלי']};
+function wellCard(key,fs,title){const W=S.logs[key]?.wl||{};
+ return `<div class="card wlc">${title?`<b>${title}</b>`:''}${fs.map(f=>f==='sh'?`<div class="wl"><label class="wlh" for="wl-sh-${key}"><span>${WLF.sh[0]}</span></label><div class="row" style="margin-top:6px"><input id="wl-sh-${key}" class="txt" data-wlh="${key}" inputmode="decimal" placeholder="לדוגמה 7.5" value="${esc(W.sh??'')}" style="max-width:160px"><span class="tg">שעות</span></div></div>`
+ :`<div class="wl"><div class="wlh"><span>${WLF[f][0]}</span><b>${W[f]??'–'}<small>/10</small></b></div><div class="scale">${[1,2,3,4,5,6,7,8,9,10].map(v=>`<button data-wl="${f}" data-v="${v}" data-k="${key}" class="${+W[f]===v?'on':''}" aria-label="${WLF[f][0]} ${v}">${v}</button>`).join('')}</div><div class="ends"><span>${WLF[f][1]}</span><span>${WLF[f][2]}</span></div></div>`).join('')}</div>`}
+const wlTxt=W=>{if(!W)return'';const a=[];if(W.sh)a.push(`שינה ${W.sh} ש׳`);if(W.sq)a.push(`איכות שינה ${W.sq}/10`);if(W.en)a.push(`אנרגיה ${W.en}/10`);if(W.rc)a.push(`התאוששות ${W.rc}/10`);if(W.rpe)a.push(`RPE כללי ${W.rpe}/10`);return a.join(' · ')};
+const wkey=key=>{const m=/^w(\d)d(\d)$/.exec(key);return ensure(+m[1],+m[2])};
+const wtouch=key=>{const m=/^w(\d)d(\d)$/.exec(key);touch(+m[1],+m[2])};
 // ---- workout summary
 let sumK='',backTab='s';
 function openSum(key){sumK=key;backTab=tab==='sum'?backTab:tab;tab='sum';render();scrollTo(0,0)}
@@ -377,15 +394,16 @@ function sumView(){
  <div class="prog"><i style="width:${T.sPlan?Math.round(T.sDone/T.sPlan*100):0}%"></i></div></div>
  <div class="kpis sk">${k.map(([v,l])=>`<div><div class="big">${v}</div><small>${l}</small></div>`).join('')}</div>
  ${T.prs.length?`<div class="card alert" style="margin-top:12px"><b>שיאים חדשים</b><ul>${T.prs.map(p=>`<li><bdi>${esc(p.title)}</bdi>: 1RM משוער ${r1(p.best)} ק״ג (<bdi>${p.top.w}×${p.top.r}</bdi>)</li>`).join('')}</ul></div>`:''}
+ <div class="sh"><h2>מדדים</h2></div>${wellCard(sumK,['sh','sq','en','rc','rpe'])}
  ${T.wu?`<div class="card" style="margin-top:12px">חימום: <b>${T.wu.d}/${T.wu.n}</b> שלבים</div>`:''}
- ${groups.map(g=>`<div class="sh"><h2>${g.s}</h2></div><div class="card">${g.r.map(row).join('')}</div>`).join('')}
+ ${groups.map(g=>{const h=g.r.map(row).join('');return h?`<div class="sh"><h2>${g.s}</h2></div><div class="card">${h}</div>`:''}).join('')}
  ${L.note?`<div class="sh"><h2>הערות</h2></div><div class="card">${esc(L.note)}</div>`:''}
  <div class="row" style="margin-top:16px"><button class="btn" id="sumcp" style="flex:1">העתק סיכום</button><button class="btn alt" id="sumgo">פתח אימון</button></div><p class="note" id="summsg"></p>
  <button class="btn big alt" id="sumback" style="margin-top:6px">חזרה</button>`}
 function sumText(){const T=sumData(sumK);const out=[`${T.P.name} · שבוע ${T.w} · ${T.date.split('-').reverse().join('/')}`,`סטים ${T.sDone}/${T.sPlan} · חזרות ${T.reps} · נפח ${fmtVol(T.vol)} ק״ג${T.min?` · ${T.min} דק׳`:''}`,''];
  for(const r of T.rows){if(r.kind==='f'){if(r.txt)out.push(`${r.title}: ${r.txt}`);continue}if(r.kind==='x'){out.push(`${r.title}: ${r.proto}${r.res?` → ${r.res}`:''}${r.ok?'':' (לא בוצע)'}`);continue}
   if(!r.dn.length){out.push(`${r.title}: לא בוצע`);continue}out.push(`${r.title}: ${r.dn.map(z=>fmtSet(r.kind,z)).join(', ')}${r.rpe?` @RPE ${r.rpe}`:''}${r.best?` (1RM~${r1(r.best)})`:''}${r.pr?' שיא!':''}`)}
- if(T.L.note)out.push('',`הערות: ${T.L.note}`);return out.join('\n')}
+ const wt=wlTxt(T.L.wl);if(wt)out.splice(2,0,wt);if(T.L.note)out.push('',`הערות: ${T.L.note}`);return out.join('\n')}
 function prevRes(name,w){for(let x=w-1;x>=1;x--){const r=log(x,cur.d)?.res?.[name];if(r)return `<div class="prev">שבוע ${x}: <b>${esc(r)}</b></div>`}return''}
 function monjNote(){return''}
 function logList(){const L=Object.keys(S.logs).filter(x=>/^w\dd\d$/.test(x)&&S.logs[x].t).map(x=>{const T=sumData(x);return{x,T}}).filter(o=>o.T.sDone||o.T.exDone).sort((a,b)=>a.T.date<b.T.date?1:a.T.date>b.T.date?-1:0);
@@ -578,6 +596,7 @@ document.addEventListener('click',e=>{
  if(b.id==='fin'){const L=ensure(cur.w,cur.d);L.done=!L.done;touch(cur.w,cur.d);if(L.done)openSum(k(cur.w,cur.d));else render();return}
  if(b.id==='sumopen'){openSum(k(cur.w,cur.d));return}
  if(b.dataset.sum){openSum(b.dataset.sum);return}
+ if(b.dataset.wl){const key=b.dataset.k,L=wkey(key);L.wl??={};const f=b.dataset.wl,v=+b.dataset.v;L.wl[f]=L.wl[f]===v?null:v;wtouch(key);const y=scrollY;render();scrollTo(0,y);return}
  if(b.id==='sumback'){tab=backTab;render();scrollTo(0,0);return}
  if(b.id==='sumgo'){const m=/^w(\d)d(\d)$/.exec(sumK);cur={w:+m[1],d:+m[2]};tab='s';render();scrollTo(0,0);return}
  if(b.id==='sumcp'){const t=sumText();navigator.clipboard?.writeText(t).then(()=>$('#summsg').textContent='הסיכום הועתק — אפשר להדביק בוואטסאפ.',()=>{$('#summsg').textContent=t});return}
@@ -591,6 +610,7 @@ document.addEventListener('input',e=>{
  if(d.f){const ex=PLAN[cur.d].ex[+d.i],L=ensure(cur.w,cur.d);const arr=L.sets[ex.n]??=[];const z=arr[+d.j]??={};z[d.f]=x.value;touch(cur.w,cur.d)}
  else if(d.xr!==undefined){const ex=PLAN[cur.d].ex[+d.xr];ensure(cur.w,cur.d).res[ex.n]=x.value;touch(cur.w,cur.d)}
  else if(d.tx!==undefined){const ex=PLAN[cur.d].ex[+d.tx];ensure(cur.w,cur.d).res[ex.n]=x.value;touch(cur.w,cur.d)}
+ else if(d.wlh){const L=wkey(d.wlh);L.wl??={};L.wl.sh=x.value.replace(',','.');wtouch(d.wlh)}
  else if(x.id==='note'){ensure(cur.w,cur.d).note=x.value;touch(cur.w,cur.d)}
 });
 document.addEventListener('change',e=>{
