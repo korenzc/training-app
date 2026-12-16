@@ -149,6 +149,10 @@ tr[data-sel]{cursor:pointer}tr[data-sel]:active{background:var(--soft)}
 .scale button{height:44px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);font-weight:800;font-size:15px;padding:0}
 .scale button.on{background:var(--teal);border-color:var(--teal);color:#fff}
 .ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:3px}
+.swp{margin-top:12px;padding:12px;border-radius:12px;background:var(--soft)}
+.chips2{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{min-height:40px;padding:0 12px;border-radius:20px;border:1.5px solid var(--teal);background:var(--card);color:var(--teal);font-weight:700;direction:ltr}
+.swtag{font-size:13px;color:var(--mute);font-weight:500}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -209,7 +213,7 @@ const PLAN={
  E('DB Triceps Ext.','2x10 2x12 2x15 2x10 2x12 1x10',60,'w',{inc:1}),
  E('Suitcase Carry','3x30 3x35 3x40 3x40 3x40 2x25',45,'m',{inc:2,note:'מטרים, לכל צד.'}),
  E('Bird Dog','3x8 3x9 3x10 3x10 3x10 2x6',45,'b'),
- E('Reverse Crunch','3x12 3x14 3x15 3x12 3x15 2x10',45,'b'),
+ E('Hanging Leg Raise','3x12 3x14 3x15 3x12 3x15 2x10',45,'b'),
  E('Side Plank','2x30 2x35 2x40 2x40 2x45 2x25',45,'t',{note:'שניות, לכל צד.'})]},
 4:{name:'Weightlifting B',sub:'+ HSPU / DU',warm:'אימון הנפות מקצועי. תרגול HSPU לאחר ההנפות רק אם הכתפיים רעננות, או לפני כן בתיאום עם המאמן.',
  notes:'אין להגיע לכשל ב‑HSPU; ניתן לבצע Pike HSPU במקום. ללא מטקון.',
@@ -245,7 +249,7 @@ const sunday=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-d
 const KEY='tb1';
 let S={start:sunday(),logs:{},bw:{},pr:{},st:0};
 try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)S={...S,...v}}catch(e){}
-S.bw??={};S.pr??={};S.sk??={};
+S.bw??={};S.pr??={};S.sk??={};S.swaps??={};
 const bk=key=>key.startsWith('bw_')?S.bw:key.startsWith('pr_')?S.pr:key.startsWith('sk_')?S.sk:S.logs;
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const todayWD=()=>{const t=new Date();t.setHours(0,0,0,0);const w=Math.floor((t-pd(S.start))/864e5/7)+1;return{w:Math.min(6,Math.max(1,w)),d:t.getDay(),raw:w}};
@@ -260,7 +264,7 @@ const exKey=(d,i)=>PLAN[d].ex[i].n;
 let db=null,col=null,uid=null;const q={},busy={};
 function touch(w,d){const L=ensure(w,d);L.t=Date.now();L.date??=ymd(new Date());persist();push(k(w,d))}
 function push(key){if(!col)return;clearTimeout(q[key]);q[key]=setTimeout(()=>write(key),700)}
-async function write(key){if(busy[key]){q[key]=setTimeout(()=>write(key),400);return}busy[key]=1;try{const v=key==='settings'?{start:S.start,t:S.st}:bk(key)[key];if(v)await db.doc('data/users/'+uid+'/'+key).set({...v,k:key});setSync('מסונכרן')}catch(e){setSync('לא מסונכרן')}busy[key]=0}
+async function write(key){if(busy[key]){q[key]=setTimeout(()=>write(key),400);return}busy[key]=1;try{const v=key==='settings'?{start:S.start,swaps:S.swaps,t:S.st}:bk(key)[key];if(v)await db.doc('data/users/'+uid+'/'+key).set({...v,k:key});setSync('מסונכרן')}catch(e){setSync('לא מסונכרן')}busy[key]=0}
 const setSync=t=>$('#sync').textContent=t;
 setSync('שמור בטלפון');
 try{navigator.storage?.persist?.()}catch(e){}
@@ -271,8 +275,8 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
  const tmo=setTimeout(()=>setSync('שמור במכשיר'),10000);
  col.onSnapshot(snap=>{clearTimeout(tmo);let ch=false;
   for(const d of snap.docs){const v=d.data();const key=v.k||d.id;if(!key)continue;
-   if(key==='settings'){if((v.t||0)>(S.st||0)){S.start=v.start;S.st=v.t;ch=true}continue}
-   const B=bk(key),L=B[key];if(!L||(v.t||0)>(L.t||0)){const c=JSON.parse(JSON.stringify(v));delete c.k;B[key]=c;ch=true}}
+   if(key==='settings'){if((v.t||0)>(S.st||0)){S.start=v.start;S.swaps=JSON.parse(JSON.stringify(v.swaps||{}));S.st=v.t;ch=true}continue}
+   const B=bk(key),L=B[key];if(!L||(v.t||0)>(L.t||0)){const c=JSON.parse(JSON.stringify(v));delete c.k;mig(c);B[key]=c;ch=true}}
   if(first&&!snap.metadata?.fromCache){first=false;const have=new Map(snap.docs.map(d=>[d.data().k||d.id,d.data().t||0]));
    for(const B of [S.logs,S.bw,S.pr,S.sk])for(const key in B)if((B[key].t||0)>(have.get(key)??-1))push(key);
    if(S.st&&(S.st>(have.get('settings')??-1)))push('settings')}
@@ -281,7 +285,26 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.
 }catch(e){setSync('שמור במכשיר')}})();
 
 // history helpers
-function prevLog(w,d,name){for(let x=w-1;x>=1;x--){const L=log(x,d);const s=L?.sets?.[name];if(s&&s.some(z=>z.ok))return{w:x,s,rpe:L.rpe?.[name]}}return null}
+
+// ---- exercise swaps
+const mig=L=>{const s=L?.sets;if(s?.['Reverse Crunch']&&!s['Hanging Leg Raise']){s['Hanging Leg Raise']=s['Reverse Crunch'];delete s['Reverse Crunch'];if(L.rpe?.['Reverse Crunch'])L.rpe['Hanging Leg Raise']=L.rpe['Reverse Crunch']}};
+for(const key in S.logs)mig(S.logs[key]);
+let openSw=-1;
+const sDate=(w,d)=>log(w,d)?.date||(()=>{const x=pd(S.start);x.setDate(x.getDate()+(w-1)*7+d);return ymd(x)})();
+function swOf(name,w,d){const L=log(w,d);if(L?.sw?.[name])return L.sw[name];if(L?.alt?.[name]&&ALT[name])return ALT[name];const g=S.swaps?.[name];if(g&&sDate(w,d)>=g.from)return g.to;return name}
+function exNames(){const n=new Set();for(const d in PLAN)for(const e of PLAN[d].ex)if(e.k!=='f'&&e.k!=='x')n.add(e.n);for(const v of Object.values(ALT))v.split(' / ').forEach(x=>n.add(x));
+ for(const g of Object.values(S.swaps||{}))n.add(g.to);for(const L of Object.values(S.logs))for(const v of Object.values(L.sw||{}))if(v)n.add(v);
+ ['Hanging Knee Raise','Toes to Bar','Ab Wheel','V-ups','Hollow Hold','Cable Crunch','Goblet Squat','Leg Press','Hip Thrust','Romanian Deadlift','Barbell Bench Press','Incline DB Press','Push-ups','Lat Pulldown','Barbell Row','Cable Row','Face Pull','Hammer Curl','Cable Triceps Pushdown','Farmers Carry','Copenhagen Plank'].forEach(x=>n.add(x));
+ return [...n].sort()}
+function swPanel(i,ex,w,d,title){const name=ex.n,pre=(ALT[name]||'').split(' / ').filter(Boolean);const opts=[...new Set([...(title!==name?[name]:[]),...pre])].filter(x=>x!==title);
+ const g=S.swaps?.[name];
+ return `<div class="swp"><b>החלפת תרגיל</b>
+ ${opts.length?`<div class="chips2">${opts.map(o=>`<button class="chip" data-swpick="${esc(o)}">${esc(o)}</button>`).join('')}</div>`:''}
+ <input id="swin" class="txt" list="swl" value="${esc(title)}" placeholder="שם התרגיל" aria-label="שם התרגיל החדש" style="width:100%;margin-top:8px;direction:ltr;text-align:right"><datalist id="swl">${exNames().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>
+ <div class="frm" style="margin-top:8px"><button class="btn" data-swa="${i}" data-sc="one">רק באימון הזה</button><button class="btn" data-swa="${i}" data-sc="all">מעכשיו והלאה</button></div>
+ <div class="row">${title!==name?`<button class="btn alt" data-swr="${i}">חזור ל‑${esc(name)}</button>`:''}<button class="btn alt" data-swx="1">ביטול</button></div>
+ ${g?`<p class="note">מוחלף בכל האימונים מ‑${dm(g.from)}: ${esc(name)} ← ${esc(g.to)}</p>`:''}<p class="note">היעד (סטים × חזרות) נשאר כמו בתוכנית.</p></div>`}
+function prevLog(w,d,name){const tt=swOf(name,w,d);for(let x=w-1;x>=1;x--){const L=log(x,d);if(swOf(name,x,d)!==tt)continue;const s=L?.sets?.[name];if(s&&s.some(z=>z.ok))return{w:x,s,rpe:L.rpe?.[name]}}return null}
 function suggest(ex,w,d){if(ex.k!=='w'&&ex.k!=='m')return'';const p=prevLog(w,d,ex.n);if(!p)return'';
  const done=p.s.filter(z=>z.ok&&+z.w>0);if(!done.length)return'';const top=Math.max(...done.map(z=>+z.w));
  if(w===6)return Math.round(top*.85/(ex.inc||2.5))*(ex.inc||2.5);
@@ -311,9 +334,9 @@ function session(){
  if(!P.ex.length)return `<div class="card"><h3 style="direction:rtl">יום מנוחה</h3><p class="note">${esc(P.notes)}</p></div>`+monjNote();
  let total=0,done=0;
  const one=(ex,i)=>{
-  const name=ex.n,sets=L.sets?.[name]||[],alt=L.alt?.[name];
-  const altBtn=ALT[name]?`<div class="row"><button class="btn alt" data-alt="${i}">${alt?'חזור ל‑'+esc(name):'חלופה: '+esc(ALT[name])}</button></div>`:'';
-  const title=alt?ALT[name]:name;
+  const name=ex.n,sets=L.sets?.[name]||[];
+  const title=swOf(name,w,cur.d),alt=title!==name;
+  const altBtn=openSw===i?swPanel(i,ex,w,cur.d,title):`<div class="row"><button class="btn alt" data-swo="${i}">החלף תרגיל</button>${alt?`<span class="swtag">במקום <bdi>${esc(name)}</bdi></span>`:''}</div>`;
   if(ex.k==='f')return `<div class="card"><h3>${esc(title)}</h3><p class="note">${esc(ex.note)}</p><textarea id="f-${i}" data-tx="${i}" placeholder="לדוגמה: Snatch 3x2 @ 60, Clean 4x2 @ 80">${esc(L.res?.[name]||'')}</textarea></div>`;
   if(ex.k==='x'){const pr=ex.s.join(' ').includes('|')?ex.s.join(' ').split('|')[w-1]:ex.s[w-1];total++;const ok=sets[0]?.ok;if(ok)done++;
    return `<div class="card"><div class="hd"><h3>${esc(name)}</h3>${ex.tot?`<span class="tgt">${ex.tot[w-1]} ${esc(ex.unit==='דק׳'?'min':'reps')}</span>`:''}</div>
@@ -329,7 +352,7 @@ function session(){
   const one=ex.k==='b'||ex.k==='t';
   const lb=`<div class="lbl ${one?'one':''}"><span>סט</span>${one?`<span>${ex.k==='t'?'שניות':'חזרות'}</span>`:`<span>ק״ג</span><span>${ex.k==='m'?'מטר':'חזרות'}</span>`}<span></span></div>`;
   return `<div class="card"><div class="hd"><div><h3>${esc(title)}</h3><span class="tg">מנוחה ${ex.r>=120?ex.r/60+' דק׳':ex.r+' ש׳'}${ex.rpe?` · <span class="pill r">RPE ${ex.rpe[w-1]}</span>`:''}</span></div><span class="tgt">${t.n} × ${t.r}${ex.k==='t'?'s':ex.k==='m'?'m':''}</span></div>
-  ${ex.note?`<p class="note">${esc(ex.note)}</p>`:''}${prevTxt}${name==='Strict HSPU'?bestLine('hspu'):''}
+  ${ex.note&&!alt?`<p class="note">${esc(ex.note)}</p>`:''}${prevTxt}${name==='Strict HSPU'?bestLine('hspu'):''}
   <div class="sets">${lb}${Array.from({length:t.n},(_,j)=>{let pw=ph.w;for(let q=j-1;q>=0;q--)if(sets[q]?.w){pw=sets[q].w;break}return setRow(ex,i,j,sets[j],{w:pw,r:ph.r})}).join('')}</div>
   ${ex.k==='w'||ex.k==='m'?`<div class="row"><label for="rpe-${i}">RPE בפועל</label><select id="rpe-${i}" data-rpe="${i}"><option value="">–</option>${['5','6','6.5','7','7.5','8','8.5','9','9.5','10'].map(v=>`<option ${L.rpe?.[name]===v?'selected':''}>${v}</option>`).join('')}</select></div>`:''}
   ${altBtn}</div>`};
@@ -363,7 +386,7 @@ function sumData(key){
  const date=L.date||addD(S.start,(w-1)*7+d);
  const hist=allSets().filter(z=>z.key!==key&&z.date<=date);
  const T={w,d,P,L,date,sPlan:0,sDone:0,reps:0,vol:0,ts:[],rpe:[],prs:[],rows:[],exDone:0};
- P.ex.forEach((ex,i)=>{const name=ex.n,alt=L.alt?.[name]&&ALT[name],title=alt||name,sec=SEC[d][i];
+ P.ex.forEach((ex,i)=>{const name=ex.n,title=swOf(name,w,d),sec=SEC[d][i];
   if(ex.k==='f'){const r=L.res?.[name];T.rows.push({sec,title,txt:r||'',kind:'f'});if(r)T.exDone++;return}
   if(ex.k==='x'){const pr=ex.s.join(' ').split('|')[w-1];const ok=L.sets?.[name]?.[0]?.ok;T.sPlan++;if(ok){T.sDone++;T.exDone++}const ts=L.sets?.[name]?.[0]?.ts;if(ts)T.ts.push(ts);
    T.rows.push({sec,title,kind:'x',proto:pr,res:L.res?.[name]||'',ok});return}
@@ -432,7 +455,7 @@ const e1=(w,r)=>r<1?0:r===1?w:r>12?0:w*(1+r/30);
 const r1=x=>Math.round(x*10)/10;
 function allSets(){const out=[];
  for(const key in S.logs){const m=/^w(\d)d(\d)$/.exec(key);if(!m)continue;const w=+m[1],d=+m[2],L=S.logs[key];const date=L.date||addD(S.start,(w-1)*7+d);
-  for(const n in L.sets||{}){const ex=PLAN[d].ex.find(e=>e.n===n);if(!ex||(ex.k!=='w'&&ex.k!=='m'))continue;const name=L.alt?.[n]&&ALT[n]?ALT[n]:n;
+  for(const n in L.sets||{}){const ex=PLAN[d].ex.find(e=>e.n===n);if(!ex||(ex.k!=='w'&&ex.k!=='m'))continue;const name=swOf(n,w,d);
    for(const z of L.sets[n]||[])if(z?.ok&&+z.w>0)out.push({name,w:+z.w,r:ex.k==='m'?0:(+z.r||1),date,wk:w,m:ex.k==='m',key})}}
  for(const id in S.pr){const p=S.pr[id];if(p.del)continue;out.push({name:p.name,w:+p.kg,r:+p.reps||1,date:p.date,wk:0,id,man:1})}
  return out}
@@ -448,7 +471,7 @@ function skData(){
  const du=[],hs=[];
  for(const key in S.logs){const m=/^w(\d)d(\d)$/.exec(key);if(!m)continue;const w=+m[1],d=+m[2],L=S.logs[key];const date=L.date||addD(S.start,(w-1)*7+d);
   if(d===4||d===5){const v=num(L.res?.['DU practice']);if(v)du.push({date,v,src:`שבוע ${w} · ${DN[d]}`})}
-  if(d===4){const st=(L.sets?.['Strict HSPU']||[]).filter(z=>z?.ok&&+z.r>0);if(st.length){const pike=!!L.alt?.['Strict HSPU'];hs.push({date,v:Math.max(...st.map(z=>+z.r)),tot:st.reduce((a,z)=>a+ +z.r,0),src:`שבוע ${w}${pike?' · Pike':''}`,pike})}}}
+  if(d===4){const st=(L.sets?.['Strict HSPU']||[]).filter(z=>z?.ok&&+z.r>0);if(st.length){const pike=swOf('Strict HSPU',w,4)!=='Strict HSPU';hs.push({date,v:Math.max(...st.map(z=>+z.r)),tot:st.reduce((a,z)=>a+ +z.r,0),src:`שבוע ${w}${pike?' · Pike':''}`,pike})}}}
  for(const id in S.sk){const x=S.sk[id];if(x.del)continue;(x.skill==='du'?du:hs).push({date:x.date,v:+x.v,src:'בדיקה',id,man:1})}
  const srt=a=>a.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);return{du:srt(du),hs:srt(hs)}}
 function bestLine(k2){const a=skData()[k2==='du'?'du':'hs'].filter(x=>!x.pike);if(!a.length)return'';const b=a.reduce((p,x)=>x.v>p.v?x:p);return `<div class="prev">שיא ברצף: <span class="sug">${b.v}</span> ${k2==='du'?'כפולות':'חזרות'} (${dm(b.date)})</div>`}
@@ -557,7 +580,7 @@ function mount(){document.querySelectorAll('.cw').forEach(el=>{roC.observe(el);d
 function guide(){
  const alts=[['Back / Front Squat','Goblet / Pause Front Squat'],['Deadlift','Trap Bar / Block Pull'],['DB Bench / Ring Dips','Barbell Bench / Parallel Bar Dips'],['Bulgarian / DB Row','Reverse Lunge / Chest Supported DB Row'],['Single Leg RDL','Slider Hamstring Curl / Assisted Nordic'],['Strict Press / HSPU','DB Press / Box Pike HSPU'],['TTB / C2B','Hanging Knee Raise / Banded C2B'],['Rear Delt / Triceps','Band Face Pull / DB Skull Crusher'],['Suitcase Carry / Pallof','Suitcase Hold / Band Anti-Rotation Hold'],['Row / SkiErg / Wall Ball','Bike / Bike / Air Squat']];
  return `<div class="card"><b>מטרה:</b> חיטוב, שימור ופיתוח שריר, כוח ושיפור יכולות קרוספיט. חמישה שבועות עבודה ושבוע הפחתת עומסים.</div>
- <h2>עקרונות</h2><div class="card"><ul><li>שבוע 1: הסתגלות. שבועות 2–3: צבירת נפח. שבועות 4–5: התקדמות מבוקרת. שבוע 6: הפחתת עומס.</li><li>אין כשל או בדיקות מקסימום. RPE 7 ≈ שלוש חזרות ברזרבה; RPE 8 ≈ שתיים.</li><li>אין ריצות ייעודיות ואין מטקונים בימי ההנפות. תוכן ההנפות נקבע ע״י המאמן; לתאם איתו עומסי סקוואט ומשיכות ואת שבוע ההפחתה.</li></ul></div>
+ <h2>עקרונות</h2><div class="card"><ul><li>אפשר להחליף כל תרגיל בלחיצה על "החלף תרגיל" בכרטיס שלו: רק לאימון אחד, או מעכשיו לכל האימונים.</li><li>שבוע 1: הסתגלות. שבועות 2–3: צבירת נפח. שבועות 4–5: התקדמות מבוקרת. שבוע 6: הפחתת עומס.</li><li>אין כשל או בדיקות מקסימום. RPE 7 ≈ שלוש חזרות ברזרבה; RPE 8 ≈ שתיים.</li><li>אין ריצות ייעודיות ואין מטקונים בימי ההנפות. תוכן ההנפות נקבע ע״י המאמן; לתאם איתו עומסי סקוואט ומשיכות ואת שבוע ההפחתה.</li></ul></div>
  <h2>העלאת משקל</h2><div class="card"><ul><li>סקוואט: 2.5–5 ק״ג. לחיצה ומתח עם משקל: 1–2.5 ק״ג, או המדרגה הקטנה הזמינה בדאמבלים.</li><li>רק לאחר השלמת החזרות בעצימות המתוכננת.</li><li>שבוע 6: להפחית משקל כדי להגיע ל‑RPE 5–6, ולתאם הפחתה גם בהנפות.</li></ul><p class="note">ההצעה הכתומה באימון מחושבת מהשבוע הקודם: אם השלמת את כל הסטים — עלייה במדרגה אחת; אחרת אותו משקל; בשבוע 6 כ‑85%.</p></div>
  <h2>חלופות</h2><div class="card"><table><thead><tr><th>תרגיל</th><th>חלופה</th></tr></thead><tbody>${alts.map(a=>`<tr><td class="ltr">${a[0]}</td><td class="ltr">${a[1]}</td></tr>`).join('')}</tbody></table></div>
  <h2>ניהול עומסים ובטיחות</h2><div class="card alert"><ul><li>ירידה בביצועים או עייפות מתמשכת: להפחית 25–30% מהסטים ולוותר על המטקון. אין צורך להמתין לשבוע 6 אם נדרשת הפחתה מוקדמת.</li><li>כאב גב מתמשך מצדיק הערכת פיזיותרפיסט ספורט.</li><li>כאב מחמיר, מקרין, חולשה או נימול מחייבים עצירת התרגיל ובדיקה; הפרעה חדשה בשליטה על סוגרים או חוסר תחושה באזור האוכף מחייבים טיפול דחוף.</li><li>במהלך שימוש במונג׳רו: להקפיד על שתייה ואכילה מספקת. לא להתאמן בעצימות גבוהה עם סחרחורת, הקאות או התייבשות.</li></ul></div>`}
@@ -574,8 +597,8 @@ $('#tp').onclick=()=>{tEnd+=15000;tick()};$('#tm').onclick=()=>{tEnd-=15000;tick
 document.addEventListener('click',e=>{
  const tr=e.target.closest('tr[data-sel]');if(tr){sel=tr.dataset.sel;ptab='perf';render();scrollTo(0,0);return}
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.w){cur.w=+b.dataset.w;render();return}
- if(b.dataset.d){cur.d=+b.dataset.d;render();return}
+ if(b.dataset.w){cur.w=+b.dataset.w;openSw=-1;render();return}
+ if(b.dataset.d){cur.d=+b.dataset.d;openSw=-1;render();return}
  if(b.dataset.t){tab=b.dataset.t;render();scrollTo(0,0);return}
  if(b.dataset.go){const[w,d]=b.dataset.go.split('-').map(Number);cur={w,d};tab='s';render();scrollTo(0,0);return}
  if(b.dataset.ck){const[i,j]=b.dataset.ck.split('-').map(Number);const ex=PLAN[cur.d].ex[i],L=ensure(cur.w,cur.d);const arr=L.sets[ex.n]??=[];const z=arr[j]??={};
@@ -592,7 +615,15 @@ document.addEventListener('click',e=>{
  if(b.id==='skadd'){const v=parseInt($('#skv').value),dt=$('#skd').value,sk=$('#sks').value;if(!(v>0)||!dt){$('#skmsg').textContent='הזן מספר ותאריך.';return}const id='sk_'+Date.now();S.sk[id]={skill:sk,v,date:dt,t:Date.now()};persist();push(id);render();return}
  if(b.dataset.skdel){const id=b.dataset.skdel;if(S.sk[id]){S.sk[id]={...S.sk[id],del:true,t:Date.now()};persist();push(id);render()}return}
  if(b.dataset.prdel){const id=b.dataset.prdel;if(S.pr[id]){S.pr[id]={...S.pr[id],del:true,t:Date.now()};persist();push(id);render()}return}
- if(b.dataset.alt){const ex=PLAN[cur.d].ex[+b.dataset.alt];const L=ensure(cur.w,cur.d);L.alt[ex.n]=!L.alt[ex.n];touch(cur.w,cur.d);const y=scrollY;render();scrollTo(0,y);return}
+ if(b.dataset.swo){openSw=+b.dataset.swo;const y=scrollY;render();scrollTo(0,y);return}
+ if(b.dataset.swx){openSw=-1;const y=scrollY;render();scrollTo(0,y);return}
+ if(b.dataset.swpick){$('#swin').value=b.dataset.swpick;return}
+ if(b.dataset.swa||b.dataset.swr){const i=+(b.dataset.swa||b.dataset.swr),ex=PLAN[cur.d].ex[i],name=ex.n,L=ensure(cur.w,cur.d);L.sw??={};L.alt??={};L.alt[name]=false;
+  if(b.dataset.swr){delete L.sw[name];if(S.swaps[name]&&swOf(name,cur.w,cur.d)!==name){delete S.swaps[name];S.st=Date.now();push('settings')}}
+  else{const v=$('#swin').value.trim().slice(0,60);if(!v)return;
+   if(b.dataset.sc==='one'){if(v===name)delete L.sw[name];else L.sw[name]=v}
+   else{delete L.sw[name];if(v===name)delete S.swaps[name];else S.swaps[name]={to:v,from:sDate(cur.w,cur.d)};S.st=Date.now();push('settings')}}
+  openSw=-1;touch(cur.w,cur.d);const y=scrollY;render();scrollTo(0,y);return}
  if(b.id==='fin'){const L=ensure(cur.w,cur.d);L.done=!L.done;touch(cur.w,cur.d);if(L.done)openSum(k(cur.w,cur.d));else render();return}
  if(b.id==='sumopen'){openSum(k(cur.w,cur.d));return}
  if(b.dataset.sum){openSum(b.dataset.sum);return}
