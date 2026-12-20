@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>יומן אימונים</title>
-<meta name="claude:search" content="A mobile training log app in Hebrew for a six-week strength, weightlifting and CrossFit block. Pick the week and day, log weight, reps and RPE for each set, run a rest timer, and record conditioning and metcon results. Each workout has a one-page summary of sets, reps, weights, records, sleep, energy, recovery and session RPE, and there is a log of past workouts. Includes personal records with estimated one-rep max for every lift, performance, double-under streak, handstand push-up and body-weight, waist and neck line charts, a weekly completion grid and a guide with alternatives and load management, like a gym workout tracker.">
+<meta name="claude:search" content="A mobile training log app in Hebrew for a six-week hybrid CrossFit block of strength, weightlifting and conditioning. Pick the week and day, log weight, reps and RPE for each set, run a rest timer, and record conditioning and metcon results. Each workout has a one-page summary of sets, reps, weights, records, sleep, energy, recovery and session RPE, and there is a log of past workouts. Includes personal records with estimated one-rep max for every lift, performance, double-under streak, handstand push-up and body-weight, waist and neck line charts, a weekly completion grid and a guide with alternatives and load management, like a gym workout tracker.">
 <meta name="theme-color" content="#0b3b40">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -158,7 +158,7 @@ tr[data-sel]{cursor:pointer}tr[data-sel]:active{background:var(--soft)}
 </head>
 <body>
 <header class="top">
-  <div class="hd"><div><h1 id="ttl">יומן אימונים</h1><div class="sub" id="sub">בלוק 6 שבועות · כוח / הנפות / קרוספיט</div></div><span class="sync" id="sync"></span></div>
+  <div class="hd"><div><h1 id="ttl">יומן אימונים</h1><div class="sub" id="sub">Hybrid CrossFit · בלוק 01</div></div><span class="sync" id="sync"></span></div>
   <div class="chips" id="wk"></div>
   <div class="chips" id="dy"></div>
 </header>
@@ -174,10 +174,10 @@ tr[data-sel]{cursor:pointer}tr[data-sel]:active{background:var(--soft)}
 {
 const DN=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
 const DS=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
-const PH=['הסתגלות','צבירת נפח','צבירת נפח','התקדמות מבוקרת','התקדמות מבוקרת','הפחתת עומס'];
+const PH=['הסתגלות','חזרה הדרגתית','התקדמות','התקדמות','התקדמות · מדידת בסיס','הפחתת עומס'];
 // kinds: w=kg+reps, b=reps, t=seconds, m=kg+meters, x=protocol (check), f=free text
 const E=(n,s,r,k,o={})=>({n,s:s.split(' '),r,k,...o});
-const PLAN={
+const P1={
 0:{name:'Strength A',warm:'5 דקות אופניים, שני סבבים: 10 סקוואטים, 12 גשר ישבן, 6 משיכות שכמות, 15 פתיחות גומייה, 6 Dead Bug לכל צד. 3–4 סטים מדורגים לסקוואט.',
  notes:'תרגילים חד צדדיים: החזרות לכל צד. בשבוע 4 ניתן להעלות משקל בתרגילי העזר לאחר השלמת הטווח.',
  ex:[E('Back Squat','4x5 4x5 4x5 4x4 4x4 2x5',180,'w',{rpe:['7','7','7.5','8','8','5–6'],inc:2.5,main:1}),
@@ -230,17 +230,80 @@ const PLAN={
 };
 const ALT={'Back Squat':'Goblet / Pause Front Squat','Front Squat':'Goblet / Pause Front Squat','Deadlift':'Trap Bar / Block Pull','DB Bench Press':'Barbell Bench','Ring Dips':'Parallel Bar Dips','Bulgarian Split Squat':'Reverse Lunge','Supported DB Row':'Chest Supported DB Row','Single Leg DB RDL':'Slider Hamstring Curl / Assisted Nordic','Strict Press':'DB Press','Strict HSPU':'Box Pike HSPU','TTB practice':'Hanging Knee Raise','Banded C2B':'Hanging Knee Raise','Rear Delt Fly':'Band Face Pull','DB Triceps Ext.':'DB Skull Crusher','Suitcase Carry':'Suitcase Hold','Band Pallof Press':'Band Anti-Rotation Hold'};
 
-const SEC={
+const SEC1={
 0:['כוח','כוח','כוח','אקססוריז','אקססוריז','אקססוריז','אקססוריז','אקססוריז','ליבה','ליבה','ליבה'],
 1:['סקילים','סקילים','סקילים','הנפות'],
 2:['אירובי'],
 3:['כוח','כוח','כוח','סבולת מתח','אקססוריז','אקססוריז','אקססוריז','אקססוריז','אקססוריז','ליבה','ליבה','ליבה','ליבה'],
 4:['הנפות','סקילים','סקילים','סקילים'],
 5:['סקילים','סקילים','מטקון']};
-const WU={
+const WU1={
 0:['5 דקות אופניים','2 סבבים: 10 סקוואטים · 12 גשר ישבן · 6 משיכות שכמות · 15 פתיחות גומייה · 6 Dead Bug לכל צד','3–4 סטים מדורגים לסקוואט'],
 3:['5 דקות אופניים','2 סבבים: 10 Good Morning ללא משקל · 12 גשר ישבן · 6 Bird Dog לכל צד · 30 שניות מתיחת Front Rack · 10 משיכות שכמות בדחיפה · 10 סקוואטים','סטים מדורגים לפני סקוואט ודדליפט'],
 5:['5 דקות אירובי קל','2 סבבים: 10 סקוואטים · 6 משיכות שכמות · 15 שניות Hollow Hold · 30 קפיצות חבל רגילות']};
+
+// ---- block 01, weeks 2–6 (hybrid CrossFit)
+const RPE=(a,b)=>['','5',a,a,a,b||'≤6'];
+const P2={
+0:{name:'Strength A',sub:'+ short metcon',notes:'משך יעד 75–90 דקות, ייתכן יותר עם מנוחות מלאות. כל המשקלים בק״ג; המשקלים המוצעים מותנים בחזרה מוצלחת. משקלי דאמבלים — לכל יד. שבוע 6: 1–2 סטים לתרגיל, 10–20% פחות ממשקל שבוע 5, RPE עד 6.',
+ ex:[E('CMJ','- - 3x3 3x3 3x3 2x3',90,'b',{note:'איכות — כל קפיצה מקסימלית ונקייה.'}),
+ E('Back Squat','- 2x5 4x5 4x5 4x5 2x5',180,'w',{rpe:RPE('7'),ref:['','','75–85','85–90','90–95',''],inc:2.5,main:1}),
+ E('DB Bench Press','- 2x8 4x8 4x8 4x8 2x8',150,'w',{rpe:RPE('7–8'),ref:['','','22–24','24–26','26',''],inc:2,main:1,note:'משקל לכל יד.'}),
+ E('Weighted Pull-up','- 2x3 3x3 3x3 3x3 2x3',180,'w',{rpe:RPE('7–8'),ref:['','','+5–10','+10','+10–12.5',''],inc:1.25,main:1,note:'משקל נוסף בק״ג.'}),
+ E('Bulgarian Split Squat','- 1x8 2x8 2x8 2x8 1x8',120,'w',{rpe:RPE('7'),ref:['','','8–12','12','12–14',''],inc:2,note:'חזרות לכל רגל.'}),
+ E('Chest Supported Row','- 2x10 3x10 3x10 3x10 2x10',120,'w',{rpe:RPE('8'),ref:['','','16–20','20','20–22',''],inc:2}),
+ E('Lateral Raise','- 1x12–15 2x12–15 2x12–15 2x12–15 1x12–15',90,'w',{rpe:RPE('8'),ref:['','','8','8–9','9',''],inc:1}),
+ E('Biceps Curl','- 1x10–12 2x10–12 2x10–12 2x10–12 1x10–12',90,'w',{rpe:RPE('8'),ref:['','','10','10','10–12',''],inc:1}),
+ E('Dead Bug','- 2x6 2x6 2x6 2x6 1x6',60,'b',{note:'לכל צד, קל.'}),
+ E('Side Plank','- 2x20 2x20 2x20 2x20 1x20',60,'t',{note:'שניות, לכל צד, קל.'}),
+ E('Short metcon','-|Deferred / easy bike|AMRAP 10: 10 cal bike / 8 push-ups / 10 step-ups|EMOM 12: bike / push-ups / step-ups (8–10 each)|AMRAP 10: 10 cal bike / 8 push-ups / 10 step-ups (repeat W3)|AMRAP 8 easy: 8 cal bike / 6 push-ups / 8 air squats',0,'x',{unit:'תוצאה',rpe:['','','7–8','7–8','7–8','5–6'],wn:['','שבוע 2: ללא מטקון עצים — רכיבה קלה בלבד.','','','','']})]},
+1:{name:'Weightlifting A',sub:'+ pulling skills',warm:'הנפות לפי המאמן. לתאם את נפח הסקוואטים והמשיכות עם אימון ראשון. אין מטקון נוסף.',notes:'התקדמות במשיכות רק לאחר שליטה בתנועה.',focus:['','יעילות קיפינג','גובה משיכה','חזרות C2B בודדות','חיבור חזרות','חצי נפח'],
+ ex:[E('Clean & Snatch (מאמן)','',0,'f',{note:'תוכן ההנפות נקבע ע״י המאמן. רשום כאן משקלים והערות.'}),
+ E('Hollow Hold','- 2x20 2x20 2x20 2x20 1x20',45,'t',{note:'שניות.'}),
+ E('Arch Hold','- 2x20 2x20 2x20 2x20 1x20',45,'t',{note:'שניות.'}),
+ E('Beat Swing','- 3x6 3x6 3x6 3x6 2x6',60,'b'),
+ E('Kipping Pull-up','- 3x4 3x4 3x4 3x4 2x4',90,'b'),
+ E('C2B Attempts','- 3x2–3 3x2–3 3x2–3 3x2–3 2x2–3',90,'b'),
+ E('Easy BikeErg','-|8–10 min easy, RPE 2–3 (optional)|8–10 min easy, RPE 2–3 (optional)|8–10 min easy, RPE 2–3 (optional)|8–10 min easy, RPE 2–3 (optional)|8–10 min easy, RPE 2–3 (optional)',0,'x',{unit:'דקות'})]},
+2:{name:'Aerobic base',warm:'5 דקות חימום, רכיבה רציפה, 5 דקות שחרור. Zone 2 לפי מבחן דיבור, RPE 3–4. קדנס מוצע 75–85 RPM בהתנגדות נמוכה יותר מאימון קודם.',notes:'לעקוב אחר דופק, וואטים, קדנס, RPE ועייפות ברגליים. אין טווח דופק אישי מאומת.',
+ ex:[E('Zone 2','-|Easy / symptom dependent|Zone 2 continuous ride|Zone 2 continuous ride|Zone 2 continuous ride|Deload ride',0,'x',{tot:['','20–40',45,50,55,30],tu:'min',unit:'דקות · וואט · דופק'})]},
+3:{name:'Strength B',sub:'+ pull-up endurance',notes:'אין להחזיר את שלושת תרגילי הרגליים יחד בשלב הראשון. לא להעלות סקוואט ודדליפט באותו שבוע; הטווחים הם תקרה מוצעת, לא חובה. שבוע 6: חצי נפח, RPE עד 6.',
+ ex:[E('Seated Box Jump','- - 3x3 3x3 3x3 2x3',90,'b',{note:'איכות.'}),
+ E('Front Squat','- 2x4 3x4 3x4 3x4 2x4',180,'w',{rpe:RPE('7'),ref:['','','65–75','75–80','80–85',''],inc:2.5,main:1}),
+ E('Deadlift','- 2x4 3x4 3x4 3x4 2x4',210,'w',{rpe:RPE('5–6'),ref:['','','60–80','80–90','90–100',''],inc:2.5,main:1}),
+ E('Strict Press','- 2x6 3x6 3x6 3x6 2x6',150,'w',{rpe:RPE('7–8'),ref:['','','35–40','40','40–45',''],inc:1.25,main:1}),
+ E('Pull-up endurance','-|EMOM 6–10 min × 2–3 reps (after clearance)|EMOM 12 min × 3 reps (only if 10×3 felt easy)|EMOM 10 min, alternating 3 / 4 reps|EMOM 10 min × 4 reps|EMOM 8 min × 2 reps',0,'x',{tot:['','12–30',36,35,40,16],tu:'reps',unit:'חזרות · RIR',note:'Strict pull-ups. לשמור 1–2 חזרות ברזרבה (RIR); אם לא — חוזרים שלב.'}),
+ E('Strict Dips','- 2x6–8 3x6–8 3x6–8 3x6–8 2x6–8',120,'b',{rpe:RPE('7–8')}),
+ E('Single Leg DB RDL','- 1x8 2x8 2x8 2x8 1x8',120,'w',{rpe:RPE('6'),ref:['','','8–12','12','12–14',''],inc:2,note:'עם תמיכה ביד, לכל רגל.'}),
+ E('Lateral Raise','- 1x12–15 2x12–15 2x12–15 2x12–15 1x12–15',90,'w',{rpe:RPE('8'),ref:['','','6–8','8','8',''],inc:1}),
+ E('Rear Delt Fly','- 1x12–15 2x12–15 2x12–15 2x12–15 1x12–15',90,'w',{rpe:RPE('8'),ref:['','','6','6','6',''],inc:1}),
+ E('DB Triceps Ext.','- 1x10–12 2x10–12 2x10–12 2x10–12 1x10–12',90,'w',{rpe:RPE('8'),ref:['','','10','12','12',''],inc:1}),
+ E('Suitcase Carry','- 2x25 2x25 2x25 2x25 1x25',60,'m',{inc:2,note:'מטרים, לכל צד, קל.'}),
+ E('Bird Dog','- 2x8 2x8 2x8 2x8 1x8',60,'b',{note:'לכל צד, קל.'})]},
+4:{name:'Weightlifting B',sub:'+ HSPU / DU',warm:'הנפות לפי המאמן. אם נפח Jerk או Push Press גבוה, להפחית את עבודת עמידת הידיים.',notes:'HSPU: לפחות חזרה אחת ברזרבה; הפרוגרשן נדחה אם החזרה לאימונים מתעכבת.',
+ ex:[E('Clean & Snatch (מאמן)','',0,'f',{note:'תוכן ההנפות נקבע ע״י המאמן. רשום כאן משקלים והערות.'}),
+ E('Wall Facing Handstand','- 2x20 2x20 2x20 2x20 2x20',60,'t',{note:'שניות.'}),
+ E('Handstand Shoulder Shrugs','- 2x6 2x6 2x6 2x6 2x6',60,'b'),
+ E('Strict HSPU','- 3x2 4x2 5x2 4x3 2x2',120,'b',{wn:['','','','','אפשר 3x3 במקום 4x3.','']}),
+ E('DU practice','-|8 min|8 min|8 min|8 min|8 min',0,'x',{unit:'רצף DU מקסימלי',note:'2x30 Single Unders; 3x5 רצפי Single‑Single‑Double; חמישה ניסיונות של 3–5 DU רצופים; תרגול חופשי ביתרת הזמן. יעד עד סוף הבלוק: 15–20 רצופים.'}),
+ E('Easy bike','-|5–10 min easy (optional)|5–10 min easy (optional)|5–10 min easy (optional)|5–10 min easy (optional)|5–10 min easy (optional)',0,'x',{unit:'דקות'})]},
+5:{name:'Conditioning',sub:'+ TTB / DU',notes:'אם המטקון כולל TTB, להפחית ל‑2 סטים של TTB. שחרור בסיום: 5 דקות רכיבה קלה. משקלי DB ו‑Wall Ball לפי טכניקה ויכולת לשמור על קצב.',
+ ex:[E('Beat Swing','- 2x8 2x8 2x8 2x8 2x8',45,'b'),
+ E('Kipping Knee Raises','- 2x6 2x6 2x6 2x6 2x6',60,'b'),
+ E('Toes to Bar','- 3x3 3x3 3x3 3x3 3x3',90,'b'),
+ E('DU practice','-|5 min|5 min|5 min|5 min|5 min',0,'x',{unit:'רצף DU מקסימלי'}),
+ E('Metcon','-|4x4 min BikeErg: 4 min RPE 8–9 / 3 min active recovery|5 RFT, cap 20: 250 m row / 10 DB hang power cleans / 10 step-ups / 6 burpees|AMRAP 25: 15 cal bike / 12 wall balls / 10 push-ups / 5 TTB / 20 DU or 40 SU|AMRAP 15: 12 cal row / 5 TTB / 10 wall balls / 6 burpees|EMOM 12: 8 cal bike / 10 air squats / 6 push-ups',0,'x',{unit:'תוצאה',rpe:['','8–9','8','7–8','8','5–6'],wn:['','שבוע 2: ללא מטקון עצים — רכיבה קלה בלבד עד בירור. האינטרוולים רק לאחר חזרה בטוחה.','קאפ 20 דקות.','','מדידת בסיס.','']})]},
+6:{name:'Rest',warm:'',notes:'שבת מנוחה. אם יש עייפות מצטברת או החמרה בגב, להקדים Deload ולא לנסות לפצות על אימונים שהוחמצו.',ex:[]}};
+const SEC2={0:['קפיצות','כוח','כוח','כוח','אקססוריז','אקססוריז','אקססוריז','אקססוריז','ליבה','ליבה','מטקון'],
+1:['הנפות','סקילים','סקילים','סקילים','סקילים','סקילים','אירובי'],2:['אירובי'],
+3:['קפיצות','כוח','כוח','כוח','סבולת מתח','אקססוריז','אקססוריז','אקססוריז','אקססוריז','אקססוריז','ליבה','ליבה'],
+4:['הנפות','סקילים','סקילים','סקילים','סקילים','אירובי'],5:['סקילים','סקילים','סקילים','סקילים','מטקון']};
+const WU2={0:['4 דקות BikeErg','2 סבבים: 10 סקוואטים · 10 גשר ישבן · 6 משיכות שכמות · 12 פתיחות גומייה · 6 Dead Bug לכל צד','סטים מדורגים לפני סקוואט'],
+3:['4 דקות BikeErg','2 סבבים: 10 גשר ישבן · 8 סקוואטים · 6 Bird Dog לכל צד · 10 Scapular Push-ups · 30 שניות מתיחת Front Rack','סטים מדורגים לפני סקוואט ודדליפט'],
+5:['4 דקות אופניים או חתירה','2 סבבים: 10 Air Squats · 6 Inchworms · 10 Scapular Pull-ups · 30 Single Unders']};
+const PL=(w,d)=>(w>=2?P2:P1)[d],SECf=(w,d)=>(w>=2?SEC2:SEC1)[d],WUf=(w,d)=>(w>=2?WU2:WU1)[d];
+const WEEKNOTE={2:'<b>שבוע 2 — חזרה הדרגתית אחרי התלקחות הגב.</b> מומלץ להיבדק לפני חזרה להרמות עם משקל; עד אז הליכה או רכיבה קלה ותנועה ללא החמרה בלבד. לאחר אישור: כמחצית הנפח (כפי שמופיע כאן), RPE 5 לכל היותר, בלי קפיצות או מטקון עצים, להחזיר סקוואט, דדליפט ו‑RDL בנפרד. אם הכאב מחמיר בזמן האימון או למחרת — להפחית עומס. חולשה חדשה ברגליים, אובדן תחושה באזור האוכף או הפרעה בשליטה בסוגרים מחייבים הערכה דחופה.',
+6:'<b>שבוע 6 — הפחתת נפח ועצימות.</b> RPE עד 6, אין כשל. לתאם הפחתה גם בהנפות.'};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
@@ -257,8 +320,7 @@ let cur={...todayWD()},tab='s';
 const k=(w,d)=>'w'+w+'d'+d;
 const log=(w,d)=>S.logs[k(w,d)];
 const ensure=(w,d)=>S.logs[k(w,d)]??={sets:{},rpe:{},res:{},alt:{},note:'',done:false,t:0};
-const parse=s=>{const m=/^(\d+)x(\d+)$/.exec(s||'');return m?{n:+m[1],r:+m[2]}:null};
-const exKey=(d,i)=>PLAN[d].ex[i].n;
+const parse=s=>{const m=/^(\d+)x(\d+)(?:[–-](\d+))?$/.exec(s||'');return m?{n:+m[1],r:+m[2],r2:m[3]?+m[3]:0}:null};
 
 // sync
 let db=null,col=null,uid=null;const q={},busy={};
@@ -292,7 +354,7 @@ for(const key in S.logs)mig(S.logs[key]);
 let openSw=-1;
 const sDate=(w,d)=>log(w,d)?.date||(()=>{const x=pd(S.start);x.setDate(x.getDate()+(w-1)*7+d);return ymd(x)})();
 function swOf(name,w,d){const L=log(w,d);if(L?.sw?.[name])return L.sw[name];if(L?.alt?.[name]&&ALT[name])return ALT[name];const g=S.swaps?.[name];if(g&&sDate(w,d)>=g.from)return g.to;return name}
-function exNames(){const n=new Set();for(const d in PLAN)for(const e of PLAN[d].ex)if(e.k!=='f'&&e.k!=='x')n.add(e.n);for(const v of Object.values(ALT))v.split(' / ').forEach(x=>n.add(x));
+function exNames(){const n=new Set();for(const PP of [P1,P2])for(const d in PP)for(const e of PP[d].ex)if(e.k!=='f'&&e.k!=='x')n.add(e.n);for(const v of Object.values(ALT))v.split(' / ').forEach(x=>n.add(x));
  for(const g of Object.values(S.swaps||{}))n.add(g.to);for(const L of Object.values(S.logs))for(const v of Object.values(L.sw||{}))if(v)n.add(v);
  ['Hanging Knee Raise','Toes to Bar','Ab Wheel','V-ups','Hollow Hold','Cable Crunch','Goblet Squat','Leg Press','Hip Thrust','Romanian Deadlift','Barbell Bench Press','Incline DB Press','Push-ups','Lat Pulldown','Barbell Row','Cable Row','Face Pull','Hammer Curl','Cable Triceps Pushdown','Farmers Carry','Copenhagen Plank'].forEach(x=>n.add(x));
  return [...n].sort()}
@@ -320,9 +382,9 @@ function chips(){
  const show=tab==='s';$('#wk').style.display=$('#dy').style.display=show?'':'none';
 }
 function header(){
- const P=PLAN[cur.d];
+ const P=PL(cur.w,cur.d);
  if(tab==='s'){$('#ttl').textContent=P.name+(P.sub?' '+P.sub:'');$('#ttl').dir='ltr';$('#ttl').style.textAlign='right';$('#sub').textContent=`יום ${DN[cur.d]} · שבוע ${cur.w} · ${PH[cur.w-1]}`}
- else{$('#ttl').dir='rtl';$('#ttl').textContent={w:'התוכנית',p:'התקדמות',g:'מדריך',sum:'סיכום אימון'}[tab];$('#sub').textContent='בלוק 6 שבועות · כוח / הנפות / קרוספיט'}
+ else{$('#ttl').dir='rtl';$('#ttl').textContent={w:'התוכנית',p:'התקדמות',g:'מדריך',sum:'סיכום אימון'}[tab];$('#sub').textContent='Hybrid CrossFit · בלוק 01'}
 }
 function setRow(ex,i,j,z,ph){
  const one=ex.k==='b'||ex.k==='t';
@@ -330,7 +392,7 @@ function setRow(ex,i,j,z,ph){
  const inp=(f,val,p,lab)=>`<input inputmode="decimal" id="i-${i}-${j}-${f}" data-i="${i}" data-j="${j}" data-f="${f}" value="${esc(val??'')}" placeholder="${esc(p)}" aria-label="${lab} סט ${j+1}">`;
  return `<div class="set ${one?'one':''}"><span class="n">${j+1}</span>${one?inp('r',z?.r,ph.r,a):inp('w',z?.w,ph.w,'ק״ג')+inp('r',z?.r,ph.r,ex.k==='m'?'מטר':'חזרות')}<button class="ck ${z?.ok?'on':''}" data-ck="${i}-${j}" aria-label="סיום סט ${j+1}">✓</button></div>`}
 function session(){
- const P=PLAN[cur.d],L=log(cur.w,cur.d)||{sets:{},rpe:{},res:{},alt:{}},w=cur.w;
+ const P=PL(cur.w,cur.d),L=log(cur.w,cur.d)||{sets:{},rpe:{},res:{},alt:{}},w=cur.w;
  if(!P.ex.length)return `<div class="card"><h3 style="direction:rtl">יום מנוחה</h3><p class="note">${esc(P.notes)}</p></div>`+monjNote();
  let total=0,done=0;
  const one=(ex,i)=>{
@@ -339,8 +401,8 @@ function session(){
   const altBtn=openSw===i?swPanel(i,ex,w,cur.d,title):`<div class="row"><button class="btn alt" data-swo="${i}">החלף תרגיל</button>${alt?`<span class="swtag">במקום <bdi>${esc(name)}</bdi></span>`:''}</div>`;
   if(ex.k==='f')return `<div class="card"><h3>${esc(title)}</h3><p class="note">${esc(ex.note)}</p><textarea id="f-${i}" data-tx="${i}" placeholder="לדוגמה: Snatch 3x2 @ 60, Clean 4x2 @ 80">${esc(L.res?.[name]||'')}</textarea></div>`;
   if(ex.k==='x'){const pr=ex.s.join(' ').includes('|')?ex.s.join(' ').split('|')[w-1]:ex.s[w-1];total++;const ok=sets[0]?.ok;if(ok)done++;
-   return `<div class="card"><div class="hd"><h3>${esc(name)}</h3>${ex.tot?`<span class="tgt">${ex.tot[w-1]} ${esc(ex.unit==='דק׳'?'min':'reps')}</span>`:''}</div>
-   <div class="proto">${esc(pr)}</div>${ex.rpe?`<div class="row"><span class="pill r">RPE ${ex.rpe[w-1]}</span></div>`:''}
+   return `<div class="card"><div class="hd"><h3>${esc(name)}</h3>${ex.tot?.[w-1]?`<span class="tgt">${ex.tot[w-1]} ${esc(ex.tu||(ex.unit==='דק׳'?'min':'reps'))}</span>`:''}</div>
+   <div class="proto">${esc(pr)}</div>${ex.rpe?.[w-1]?`<div class="row"><span class="pill r">RPE ${ex.rpe[w-1]}</span></div>`:''}${ex.wn?.[w-1]?`<p class="note">${esc(ex.wn[w-1])}</p>`:''}
    ${ex.note?`<p class="note">${esc(ex.note)}</p>`:''}
    ${prevRes(name,w)}${name==='DU practice'?bestLine('du'):''}
    <div class="row"><input class="txt" id="x-${i}" data-xr="${i}" ${name==='DU practice'?'inputmode="numeric"':''} value="${esc(L.res?.[name]||'')}" placeholder="${esc(ex.unit||'תוצאה')}${ex.unit==='תוצאה'?' (סבבים+חזרות / זמן)':''}"><button class="ck ${ok?'on':''}" style="width:52px" data-ck="${i}-0">✓</button></div></div>`}
@@ -348,45 +410,47 @@ function session(){
   const sg=suggest(ex,w,cur.d);const p=prevLog(w,cur.d,name);
   const ph={w:sg!==''?String(sg):(ex.k==='w'?'ק״ג':'ק״ג'),r:String(t.r)};
   total+=t.n;done+=sets.slice(0,t.n).filter(z=>z?.ok).length;
+  const refTxt=ex.ref?.[w-1]?`<div class="prev">משקל מוצע בתוכנית: <b class="ltr">${esc(ex.ref[w-1])}</b> ק״ג</div>`:'';const wnTxt=ex.wn?.[w-1]?`<p class="note">${esc(ex.wn[w-1])}</p>`:'';
   const prevTxt=p?`<div class="prev">שבוע ${p.w}: <b class="ltr">${p.s.filter(z=>z.ok).map(z=>(ex.k==='b'||ex.k==='t')?z.r:`${z.w||'–'}×${z.r}`).join(', ')}</b>${p.rpe?` · RPE ${esc(p.rpe)}`:''}${sg!==''?` · <span class="sug">הצעה: ${sg} ק״ג</span>`:''}</div>`:'';
   const one=ex.k==='b'||ex.k==='t';
   const lb=`<div class="lbl ${one?'one':''}"><span>סט</span>${one?`<span>${ex.k==='t'?'שניות':'חזרות'}</span>`:`<span>ק״ג</span><span>${ex.k==='m'?'מטר':'חזרות'}</span>`}<span></span></div>`;
-  return `<div class="card"><div class="hd"><div><h3>${esc(title)}</h3><span class="tg">מנוחה ${ex.r>=120?ex.r/60+' דק׳':ex.r+' ש׳'}${ex.rpe?` · <span class="pill r">RPE ${ex.rpe[w-1]}</span>`:''}</span></div><span class="tgt">${t.n} × ${t.r}${ex.k==='t'?'s':ex.k==='m'?'m':''}</span></div>
-  ${ex.note&&!alt?`<p class="note">${esc(ex.note)}</p>`:''}${prevTxt}${name==='Strict HSPU'?bestLine('hspu'):''}
+  return `<div class="card"><div class="hd"><div><h3>${esc(title)}</h3><span class="tg">מנוחה ${ex.r>=120?ex.r/60+' דק׳':ex.r+' ש׳'}${ex.rpe?.[w-1]?` · <span class="pill r">RPE ${ex.rpe[w-1]}</span>`:''}</span></div><span class="tgt">${t.n} × ${t.r}${t.r2?'–'+t.r2:''}${ex.k==='t'?'s':ex.k==='m'?'m':''}</span></div>
+  ${ex.note&&!alt?`<p class="note">${esc(ex.note)}</p>`:''}${wnTxt}${refTxt}${prevTxt}${name==='Strict HSPU'?bestLine('hspu'):''}
   <div class="sets">${lb}${Array.from({length:t.n},(_,j)=>{let pw=ph.w;for(let q=j-1;q>=0;q--)if(sets[q]?.w){pw=sets[q].w;break}return setRow(ex,i,j,sets[j],{w:pw,r:ph.r})}).join('')}</div>
   ${ex.k==='w'||ex.k==='m'?`<div class="row"><label for="rpe-${i}">RPE בפועל</label><select id="rpe-${i}" data-rpe="${i}"><option value="">–</option>${['5','6','6.5','7','7.5','8','8.5','9','9.5','10'].map(v=>`<option ${L.rpe?.[name]===v?'selected':''}>${v}</option>`).join('')}</select></div>`:''}
   ${altBtn}</div>`};
- const parts=P.ex.map((ex,i)=>{const a=total,b=done;const h=one(ex,i);return{h,t:total-a,d:done-b,s:SEC[cur.d][i]}});
+ const parts=P.ex.map((ex,i)=>{const a=total,b=done;const h=one(ex,i);return{h,t:total-a,d:done-b,s:SECf(cur.w,cur.d)[i]}});
  const groups=[];for(const x of parts){const g=groups.at(-1);if(g&&g.s===x.s){g.h+=x.h;g.t+=x.t;g.d+=x.d}else groups.push({...x})}
  const head=(n,d,t)=>`<div class="sh"><h2>${n}</h2>${t?`<span class="pill ${d>=t?'':'r'}">${d}/${t}</span>`:''}</div>`;
- const wu=WU[cur.d];const wd=wu?wu.filter((_,j)=>L.wu?.[j]).length:0;
+ const wu=WUf(cur.w,cur.d);const wd=wu?wu.filter((_,j)=>L.wu?.[j]).length:0;
  const warm=wu?`<section>${head('חימום',wd,wu.length)}<div class="card">${wu.map((t,j)=>`<button class="wu ${L.wu?.[j]?'on':''}" data-wu="${j}"><span class="bx">✓</span><span>${esc(t)}</span></button>`).join('')}</div></section>`:(P.warm?`<section>${head('חימום',0,0)}<div class="card"><p class="note" style="margin:0;color:inherit">${esc(P.warm)}</p></div></section>`:'');
- const cards=warm+groups.map(g=>`<section>${head(g.s,g.d,g.t)}${g.h}</section>`).join('');
+ const cards=warm+groups.filter(g=>g.h.trim()).map(g=>`<section>${head(g.s,g.d,g.t)}${g.h}</section>`).join('');
  const pct=total?Math.round(done/total*100):0;
  return `<div class="card"><div class="hd"><div><div class="big">${pct}%</div><span class="tg">${done} מתוך ${total} סטים</span></div><span class="pill">${esc(L.date?('תאריך: '+L.date.split('-').reverse().join('/')):PH[w-1])}</span></div><div class="prog"><i style="width:${pct}%"></i></div></div>
- ${wellCard(k(cur.w,cur.d),['sh','sq','en','rc'],'צ׳ק‑אין לפני האימון')}
- ${cur.w===6?'<div class="card alert"><b>שבוע הפחתה:</b> להפחית משקל כדי להגיע ל‑RPE 5–6. אין כשל ואין בדיקות מקסימום.</div>':''}
+ ${wellCard(k(cur.w,cur.d),['sh','sq','en','rc','bp'],'צ׳ק‑אין לפני האימון')}
+ ${cur.w>=2&&WEEKNOTE[cur.w]?`<div class="card alert">${WEEKNOTE[cur.w]}</div>`:cur.w===6?'<div class="card alert"><b>שבוע הפחתה:</b> להפחית משקל כדי להגיע ל‑RPE 5–6.</div>':''}
+ ${P.focus?.[w-1]?`<div class="card">מיקוד השבוע: <b>${P.focus[w-1]}</b></div>`:''}
  ${P.notes?`<div class="card warm"><b>דגשים:</b> ${esc(P.notes)}</div>`:''}
  ${cards}
  <section><div class="sh"><h2>סיכום</h2></div>${wellCard(k(cur.w,cur.d),['rpe'])}<div class="card"><label for="note" style="font-weight:800">הערות לאימון</label><textarea id="note" placeholder="איך הרגשת, שינה, כאבים…">${esc(L.note||'')}</textarea></div>
  <button class="btn big ${L.done?'done':''}" id="fin">${L.done?'האימון הושלם ✓':'סיים אימון וצפה בסיכום'}</button>${L.t?`<button class="btn big alt" id="sumopen" style="margin-top:8px">סיכום אימון</button>`:''}</section>`}
 // ---- wellness
-const WLF={sh:['שעות שינה בלילה הקודם'],sq:['איכות שינה','גרועה','מצוינת'],en:['רמת אנרגיה לפני האימון','אין כוח','מלא אנרגיה'],rc:['התאוששות מהאימון הקודם','תפוס / כואב','רענן לגמרי'],rpe:['RPE כללי של האימון','קל מאוד','מקסימלי']};
+const WLF={sh:['שעות שינה בלילה הקודם'],sq:['איכות שינה','גרועה','מצוינת'],en:['רמת אנרגיה לפני האימון','אין כוח','מלא אנרגיה'],rc:['התאוששות מהאימון הקודם','תפוס / כואב','רענן לגמרי'],rpe:['RPE כללי של האימון','קל מאוד','מקסימלי'],bp:['כאב גב היום','ללא כאב','חמור']};
 function wellCard(key,fs,title){const W=S.logs[key]?.wl||{};
  return `<div class="card wlc">${title?`<b>${title}</b>`:''}${fs.map(f=>f==='sh'?`<div class="wl"><label class="wlh" for="wl-sh-${key}"><span>${WLF.sh[0]}</span></label><div class="row" style="margin-top:6px"><input id="wl-sh-${key}" class="txt" data-wlh="${key}" inputmode="decimal" placeholder="לדוגמה 7.5" value="${esc(W.sh??'')}" style="max-width:160px"><span class="tg">שעות</span></div></div>`
- :`<div class="wl"><div class="wlh"><span>${WLF[f][0]}</span><b>${W[f]??'–'}<small>/10</small></b></div><div class="scale">${[1,2,3,4,5,6,7,8,9,10].map(v=>`<button data-wl="${f}" data-v="${v}" data-k="${key}" class="${+W[f]===v?'on':''}" aria-label="${WLF[f][0]} ${v}">${v}</button>`).join('')}</div><div class="ends"><span>${WLF[f][1]}</span><span>${WLF[f][2]}</span></div></div>`).join('')}</div>`}
-const wlTxt=W=>{if(!W)return'';const a=[];if(W.sh)a.push(`שינה ${W.sh} ש׳`);if(W.sq)a.push(`איכות שינה ${W.sq}/10`);if(W.en)a.push(`אנרגיה ${W.en}/10`);if(W.rc)a.push(`התאוששות ${W.rc}/10`);if(W.rpe)a.push(`RPE כללי ${W.rpe}/10`);return a.join(' · ')};
+ :`<div class="wl"><div class="wlh"><span>${WLF[f][0]}</span><b>${W[f]??'–'}<small>/10</small></b></div><div class="scale" style="grid-template-columns:repeat(${f==='bp'?11:10},minmax(0,1fr))">${(f==='bp'?[0,1,2,3,4,5,6,7,8,9,10]:[1,2,3,4,5,6,7,8,9,10]).map(v=>`<button data-wl="${f}" data-v="${v}" data-k="${key}" class="${+W[f]===v?'on':''}" aria-label="${WLF[f][0]} ${v}">${v}</button>`).join('')}</div><div class="ends"><span>${WLF[f][1]}</span><span>${WLF[f][2]}</span></div></div>`).join('')}</div>`}
+const wlTxt=W=>{if(!W)return'';const a=[];if(W.sh)a.push(`שינה ${W.sh} ש׳`);if(W.sq)a.push(`איכות שינה ${W.sq}/10`);if(W.en)a.push(`אנרגיה ${W.en}/10`);if(W.rc)a.push(`התאוששות ${W.rc}/10`);if(W.bp!=null)a.push(`כאב גב ${W.bp}/10`);if(W.rpe)a.push(`RPE כללי ${W.rpe}/10`);return a.join(' · ')};
 const wkey=key=>{const m=/^w(\d)d(\d)$/.exec(key);return ensure(+m[1],+m[2])};
 const wtouch=key=>{const m=/^w(\d)d(\d)$/.exec(key);touch(+m[1],+m[2])};
 // ---- workout summary
 let sumK='',backTab='s';
 function openSum(key){sumK=key;backTab=tab==='sum'?backTab:tab;tab='sum';render();scrollTo(0,0)}
 function sumData(key){
- const m=/^w(\d)d(\d)$/.exec(key);const w=+m[1],d=+m[2],P=PLAN[d],L=S.logs[key]||{sets:{},res:{},rpe:{},alt:{}};
+ const m=/^w(\d)d(\d)$/.exec(key);const w=+m[1],d=+m[2],P=PL(w,d),L=S.logs[key]||{sets:{},res:{},rpe:{},alt:{}};
  const date=L.date||addD(S.start,(w-1)*7+d);
  const hist=allSets().filter(z=>z.key!==key&&z.date<=date);
  const T={w,d,P,L,date,sPlan:0,sDone:0,reps:0,vol:0,ts:[],rpe:[],prs:[],rows:[],exDone:0};
- P.ex.forEach((ex,i)=>{const name=ex.n,title=swOf(name,w,d),sec=SEC[d][i];
+ P.ex.forEach((ex,i)=>{const name=ex.n,title=swOf(name,w,d),sec=SECf(w,d)[i];
   if(ex.k==='f'){const r=L.res?.[name];T.rows.push({sec,title,txt:r||'',kind:'f'});if(r)T.exDone++;return}
   if(ex.k==='x'){const pr=ex.s.join(' ').split('|')[w-1];const ok=L.sets?.[name]?.[0]?.ok;T.sPlan++;if(ok){T.sDone++;T.exDone++}const ts=L.sets?.[name]?.[0]?.ts;if(ts)T.ts.push(ts);
    T.rows.push({sec,title,kind:'x',proto:pr,res:L.res?.[name]||'',ok});return}
@@ -397,7 +461,7 @@ function sumData(key){
   const p=prevLog(w,d,name);let pv=null;if(p){const pd2=p.s.filter(z=>z.ok);pv={top:Math.max(0,...pd2.map(z=>+z.w||0)),reps:pd2.reduce((a,z)=>a+(+z.r||0),0)}}
   let pr=false;if(ex.k==='w'&&best){const prev=hist.filter(z=>z.name===title).map(z=>e1(z.w,z.r)).filter(Boolean);if(prev.length&&best>Math.max(...prev)+.01){pr=true;T.prs.push({title,best,top})}}
   T.rows.push({sec,title,kind:ex.k,plan:t,dn,reps,vol,best,top,pv,pr,rpe:rp})});
- T.wu=WU[d]?{n:WU[d].length,d:WU[d].filter((_,j)=>L.wu?.[j]).length}:null;
+ T.wu=WUf(w,d)?{n:WUf(w,d).length,d:WUf(w,d).filter((_,j)=>L.wu?.[j]).length}:null;
  T.min=T.ts.length>1?Math.round((Math.max(...T.ts)-Math.min(...T.ts))/6e4):0;if(T.min>300)T.min=0;
  return T}
 const fmtSet=(k2,z)=>k2==='b'?`${z.r}`:k2==='t'?`${z.r}s`:k2==='m'?`${z.w||'–'}kg·${z.r}m`:`${z.w||'–'}×${z.r}`;
@@ -417,7 +481,7 @@ function sumView(){
  <div class="prog"><i style="width:${T.sPlan?Math.round(T.sDone/T.sPlan*100):0}%"></i></div></div>
  <div class="kpis sk">${k.map(([v,l])=>`<div><div class="big">${v}</div><small>${l}</small></div>`).join('')}</div>
  ${T.prs.length?`<div class="card alert" style="margin-top:12px"><b>שיאים חדשים</b><ul>${T.prs.map(p=>`<li><bdi>${esc(p.title)}</bdi>: 1RM משוער ${r1(p.best)} ק״ג (<bdi>${p.top.w}×${p.top.r}</bdi>)</li>`).join('')}</ul></div>`:''}
- <div class="sh"><h2>מדדים</h2></div>${wellCard(sumK,['sh','sq','en','rc','rpe'])}
+ <div class="sh"><h2>מדדים</h2></div>${wellCard(sumK,['sh','sq','en','rc','bp','rpe'])}
  ${T.wu?`<div class="card" style="margin-top:12px">חימום: <b>${T.wu.d}/${T.wu.n}</b> שלבים</div>`:''}
  ${groups.map(g=>{const h=g.r.map(row).join('');return h?`<div class="sh"><h2>${g.s}</h2></div><div class="card">${h}</div>`:''}).join('')}
  ${L.note?`<div class="sh"><h2>הערות</h2></div><div class="card">${esc(L.note)}</div>`:''}
@@ -436,11 +500,11 @@ function weekView(){
  const g=`<div class="card"><div class="grid"><span class="h"></span>${DS.slice(0,6).map(d=>`<span class="h">${d}</span>`).join('')}
  ${[1,2,3,4,5,6].map(w=>`<span class="h" style="align-self:center">ש׳ ${w}</span>`+[0,1,2,3,4,5].map(d=>{const L=log(w,d);const c=L?.done?'d':(L&&L.t?'p':'');return `<button class="${c} ${w===t.w&&d===t.d?'now':''}" data-go="${w}-${d}" aria-label="שבוע ${w} יום ${DN[d]}">${L?.done?'✓':['SA','WA','Z2','SB','WB','MC'][d]}</button>`}).join('')).join('')}</div>
  <p class="note">צבוע = הושלם · מסגרת = בתהליך · כתום = היום</p></div>`;
- const rows=[0,1,2,3,4,5,6].map(d=>`<tr><td>${DN[d]}</td><td class="ltr">${PLAN[d].name}${PLAN[d].sub?' '+PLAN[d].sub:''}</td></tr>`).join('');
+ const rows=[0,1,2,3,4,5,6].map(d=>`<tr><td>${DN[d]}</td><td class="ltr">${P2[d].name}${P2[d].sub?' '+P2[d].sub:''}</td></tr>`).join('');
  return `<h2>מעקב ביצוע</h2>${g}
  ${logList()}
  <h2>חלוקת השבוע</h2><div class="card"><table><tbody>${rows}</tbody></table></div>
- <h2>שלבי הבלוק</h2><div class="card">${PH.map((p,i)=>`<div class="bar"><span>${i+1}</span><div class="b"><i style="width:${[55,75,80,90,100,40][i]}%;${i===5?'background:var(--acc)':''}"></i></div><span style="direction:rtl;text-align:right;font-weight:500">${p}</span></div>`).join('')}<p class="note">RPE 7 ≈ שלוש חזרות ברזרבה; RPE 8 ≈ שתיים.</p></div>
+ <h2>שלבי הבלוק</h2><div class="card">${PH.map((p,i)=>`<div class="bar"><span>${i+1}</span><div class="b"><i style="width:${[60,45,80,90,100,40][i]}%;${i===5?'background:var(--acc)':''}"></i></div><span style="direction:rtl;text-align:right;font-weight:500">${p}</span></div>`).join('')}<p class="note">RPE 7 ≈ שלוש חזרות ברזרבה; RPE 8 ≈ שתיים.</p></div>
  <h2>הגדרות</h2><div class="card"><div class="row" style="margin:0"><label for="start">תחילת הבלוק (יום ראשון)</label><input type="date" id="start" class="txt" value="${S.start}"></div>
  <p class="note">לפי התאריך הזה האפליקציה פותחת אוטומטית את השבוע והיום הנוכחיים.${t.raw>6?' הבלוק הסתיים — אפשר לקבוע תאריך התחלה חדש לבלוק הבא.':''}</p>
  <div class="row"><button class="btn" id="dl">שמור קובץ גיבוי</button><label class="btn alt" for="upf" style="display:inline-grid;place-items:center">טען קובץ גיבוי</label><input type="file" id="upf" accept=".json,application/json,text/plain" hidden></div>
@@ -455,7 +519,7 @@ const e1=(w,r)=>r<1?0:r===1?w:r>12?0:w*(1+r/30);
 const r1=x=>Math.round(x*10)/10;
 function allSets(){const out=[];
  for(const key in S.logs){const m=/^w(\d)d(\d)$/.exec(key);if(!m)continue;const w=+m[1],d=+m[2],L=S.logs[key];const date=L.date||addD(S.start,(w-1)*7+d);
-  for(const n in L.sets||{}){const ex=PLAN[d].ex.find(e=>e.n===n);if(!ex||(ex.k!=='w'&&ex.k!=='m'))continue;const name=swOf(n,w,d);
+  for(const n in L.sets||{}){const ex=PL(w,d).ex.find(e=>e.n===n);if(!ex||(ex.k!=='w'&&ex.k!=='m'))continue;const name=swOf(n,w,d);
    for(const z of L.sets[n]||[])if(z?.ok&&+z.w>0)out.push({name,w:+z.w,r:ex.k==='m'?0:(+z.r||1),date,wk:w,m:ex.k==='m',key})}}
  for(const id in S.pr){const p=S.pr[id];if(p.del)continue;out.push({name:p.name,w:+p.kg,r:+p.reps||1,date:p.date,wk:0,id,man:1})}
  return out}
@@ -463,7 +527,7 @@ function recs(){const sets=allSets(),R={};
  for(const z of sets){const o=R[z.name]??={name:z.name,top:null,best:null,n:0,m:z.m};o.n++;
   if(!o.top||z.w>o.top.w||(z.w===o.top.w&&z.r>o.top.r))o.top=z;
   const v=e1(z.w,z.r);if(v&&(!o.best||v>o.best.v))o.best={...z,v}}
- const order=[];for(const d of [0,3,5,1,4])for(const ex of PLAN[d].ex){const nm=[ex.n,ALT[ex.n]];for(const x of nm)if(x&&R[x]&&!order.includes(x))order.push(x)}
+ const order=[];for(const PP of [P2,P1])for(const d of [0,3,5,1,4])for(const ex of PP[d].ex){const nm=[ex.n,ALT[ex.n]];for(const x of nm)if(x&&R[x]&&!order.includes(x))order.push(x)}
  for(const n in R)if(!order.includes(n))order.push(n);
  return order.map(n=>R[n])}
 const num=v=>{const m=/\d+/.exec(String(v??''));return m?+m[0]:0};
@@ -493,7 +557,7 @@ function progress(){
  return seg+(ptab==='rec'?recView():ptab==='perf'?perfView():ptab==='sk'?skView():bwView())}
 function recView(){
  const R=recs();
- const names=[...new Set([...PLAN[0].ex,...PLAN[3].ex].filter(e=>e.k==='w').map(e=>e.n).concat(['Snatch','Clean','Clean & Jerk','Power Clean','Power Snatch','Jerk','Back Squat','Front Squat','Deadlift','Bench Press']))];
+ const names=[...new Set([...P2[0].ex,...P2[3].ex,...P1[0].ex,...P1[3].ex].filter(e=>e.k==='w').map(e=>e.n).concat(['Snatch','Clean','Clean & Jerk','Power Clean','Power Snatch','Jerk','Back Squat','Front Squat','Deadlift','Bench Press']))];
  const rows=R.length?R.map(o=>`<tr data-sel="${esc(o.name)}"><td class="ltr"><b>${esc(o.name)}</b>${o.best?.man||o.top.man?'':''}</td><td class="ltr">${o.top.w} kg${o.m?'':' × '+o.top.r}<br><small class="tg">${dm(o.top.date)}</small></td><td class="ltr"><b style="color:var(--acc)">${o.best?r1(o.best.v)+' kg':'–'}</b>${o.best?`<br><small class="tg">${o.best.w}×${o.best.r}</small>`:''}</td></tr>`).join(''):`<tr><td colspan="3"><p class="note">עדיין אין נתונים. אחרי שתרשום סטים באימון, השיאים יופיעו כאן אוטומטית.</p></td></tr>`;
  const today=ymd(new Date());
  const man=Object.entries(S.pr).filter(([,p])=>!p.del).sort((a,b)=>a[1].date<b[1].date?1:-1);
@@ -525,12 +589,16 @@ function perfView(){
  // weekly volume
  const vol=[1,2,3,4,5,6].map(w=>{let v=0,n=0;for(const z of sets)if(z.wk===w&&!z.m){v+=z.w*z.r;n++}return{v,n}});const vm=Math.max(1,...vol.map(x=>x.v));
  let doneN=0;for(let w=1;w<=6;w++)for(let d=0;d<6;d++)if(log(w,d)?.done)doneN++;
- const mets=[1,2,3,4,5,6].map(w=>{const r=log(w,5)?.res?.Metcon;return `<tr><td>${w}</td><td class="ltr">${esc(PLAN[5].ex[2].s.join(' ').split('|')[w-1].split(':')[0])}</td><td>${esc(r||'–')}</td></tr>`}).join('');
- const z2=[1,2,3,4,5,6].map(w=>{const r=log(w,2)?.res?.['Zone 2'];return `<tr><td>${w}</td><td class="ltr">${PLAN[2].ex[0].tot[w-1]} min</td><td>${esc(r||'–')}</td></tr>`}).join('');
+ const mets=[1,2,3,4,5,6].map(w=>{const r=log(w,5)?.res?.Metcon;return `<tr><td>${w}</td><td class="ltr">${esc((PL(w,5).ex.find(e=>e.n==='Metcon')?.s.join(' ').split('|')[w-1]||'').split(':')[0])}</td><td>${esc(r||'–')}</td></tr>`}).join('');
+ const z2=[1,2,3,4,5,6].map(w=>{const r=log(w,2)?.res?.['Zone 2'];return `<tr><td>${w}</td><td class="ltr">${PL(w,2).ex[0].tot[w-1]} min</td><td>${esc(r||'–')}</td></tr>`}).join('');
+
+ const wk=[2,3,4,5,6].map(w=>{const ws=[0,1,2,3,4,5].map(d=>log(w,d)?.wl).filter(Boolean);const av=f=>{const v=ws.map(x=>x[f]).filter(x=>x!=null&&x!=='').map(Number);return v.length?r1(v.reduce((a,b)=>a+b)/v.length):'–'};
+  return `<tr><td>${w}</td><td>${av('sh')} / ${av('en')}</td><td>${av('bp')}</td><td>${esc(log(w,3)?.res?.['Pull-up endurance']||'–')}</td><td>${esc(log(w,2)?.res?.['Zone 2']||'–')}</td><td>${esc(log(w,5)?.res?.Metcon||'–')}</td></tr>`}).join('');
  return `<div class="row" style="margin:14px 0 0"><label for="exsel">תרגיל</label><select id="exsel" style="flex:1">${R.map(x=>`<option ${x.name===sel?'selected':''}>${esc(x.name)}</option>`).join('')||'<option>–</option>'}</select></div>
  ${detail}
  <h2>נפח שבועי</h2><div class="card"><div class="bars">${vol.map((x,i)=>`<div class="bar"><span>ש׳${i+1}</span><div class="b"><i style="width:${x.v?Math.max(4,x.v/vm*100):0}%;${i===5?'background:var(--acc)':''}"></i></div><span>${x.v>=1000?r1(x.v/1000)+'t':Math.round(x.v)}</span></div>`).join('')}</div>
  <p class="note">סך ק״ג × חזרות בתרגילי משקל. ${doneN}/36 אימונים הושלמו.</p></div>
+ <h2>מעקב שבועי</h2><div class="card scroll"><table><thead><tr><th>שבוע</th><th>שינה / אנרגיה</th><th>כאב גב</th><th>מתח EMOM</th><th>אופניים</th><th>מטקון</th></tr></thead><tbody>${wk}</tbody></table><p class="note">ממוצעי שינה, אנרגיה וכאב גב מהצ׳ק‑אין; שאר העמודות משדות התוצאה.</p></div>
  <h2>מטקון</h2><div class="card"><table><thead><tr><th>שבוע</th><th>פורמט</th><th>תוצאה</th></tr></thead><tbody>${mets}</tbody></table></div>
  <h2>אירובי (Zone 2)</h2><div class="card"><table><thead><tr><th>שבוע</th><th>מתוכנן</th><th>בפועל</th></tr></thead><tbody>${z2}</tbody></table></div>`}
 function bwView(){
@@ -578,12 +646,14 @@ function draw(el){const c=CHD[el.dataset.c];if(!c)return;const W=el.clientWidth;
 const roC=new ResizeObserver(es=>es.forEach(e=>draw(e.target)));
 function mount(){document.querySelectorAll('.cw').forEach(el=>{roC.observe(el);draw(el)})}
 function guide(){
- const alts=[['Back / Front Squat','Goblet / Pause Front Squat'],['Deadlift','Trap Bar / Block Pull'],['DB Bench / Ring Dips','Barbell Bench / Parallel Bar Dips'],['Bulgarian / DB Row','Reverse Lunge / Chest Supported DB Row'],['Single Leg RDL','Slider Hamstring Curl / Assisted Nordic'],['Strict Press / HSPU','DB Press / Box Pike HSPU'],['TTB / C2B','Hanging Knee Raise / Banded C2B'],['Rear Delt / Triceps','Band Face Pull / DB Skull Crusher'],['Suitcase Carry / Pallof','Suitcase Hold / Band Anti-Rotation Hold'],['Row / SkiErg / Wall Ball','Bike / Bike / Air Squat']];
- return `<div class="card"><b>מטרה:</b> חיטוב, שימור ופיתוח שריר, כוח ושיפור יכולות קרוספיט. חמישה שבועות עבודה ושבוע הפחתת עומסים.</div>
- <h2>עקרונות</h2><div class="card"><ul><li>אפשר להחליף כל תרגיל בלחיצה על "החלף תרגיל" בכרטיס שלו: רק לאימון אחד, או מעכשיו לכל האימונים.</li><li>שבוע 1: הסתגלות. שבועות 2–3: צבירת נפח. שבועות 4–5: התקדמות מבוקרת. שבוע 6: הפחתת עומס.</li><li>אין כשל או בדיקות מקסימום. RPE 7 ≈ שלוש חזרות ברזרבה; RPE 8 ≈ שתיים.</li><li>אין ריצות ייעודיות ואין מטקונים בימי ההנפות. תוכן ההנפות נקבע ע״י המאמן; לתאם איתו עומסי סקוואט ומשיכות ואת שבוע ההפחתה.</li></ul></div>
- <h2>העלאת משקל</h2><div class="card"><ul><li>סקוואט: 2.5–5 ק״ג. לחיצה ומתח עם משקל: 1–2.5 ק״ג, או המדרגה הקטנה הזמינה בדאמבלים.</li><li>רק לאחר השלמת החזרות בעצימות המתוכננת.</li><li>שבוע 6: להפחית משקל כדי להגיע ל‑RPE 5–6, ולתאם הפחתה גם בהנפות.</li></ul><p class="note">ההצעה הכתומה באימון מחושבת מהשבוע הקודם: אם השלמת את כל הסטים — עלייה במדרגה אחת; אחרת אותו משקל; בשבוע 6 כ‑85%.</p></div>
+ const alts=[['Back / Front Squat','Goblet / Pause Front Squat'],['Deadlift','Trap Bar / Block Pull'],['DB Bench / Dips','Barbell Bench / Parallel Bar Dips'],['Bulgarian / Row','Reverse Lunge / Chest Supported DB Row'],['Single Leg RDL','Slider Hamstring Curl / Assisted Nordic'],['Strict Press / HSPU','DB Press / Box Pike HSPU'],['TTB / C2B','Hanging Knee Raise / Banded C2B'],['Rear Delt / Triceps','Band Face Pull / DB Skull Crusher'],['Row / SkiErg / Wall Ball','Bike / Bike / Air Squat']];
+ return `<div class="card"><b>Hybrid CrossFit · בלוק 01.</b> שבוע 1 בוצע לפי התוכנית המקורית; שבועות 2–6 (20.12.2026–23.1.2027) לפי התוכנית המעודכנת.</div>
+ <h2>שבוע 2 — חזרה הדרגתית</h2><div class="card alert">${WEEKNOTE[2]}<p class="note">אין חובה להשלים את הבלוק לפי התאריך.</p></div>
+ <h2>כללי התקדמות</h2><div class="card"><ul><li>שבועות 3–5: עלייה רק אם הטכניקה טובה, הכאב לא מחמיר וה‑RPE בטווח.</li><li>שבוע 6: הפחתת נפח ועצימות.</li><li>אין כשל. משקלי דאמבלים מצוינים לכל יד; יש לאמת מול הרישום שלך.</li><li>המשקל המוצע בכל תרגיל הוא תקרה מוצעת, לא חובה.</li><li>אפשר להחליף כל תרגיל בלחיצה על "החלף תרגיל" בכרטיס שלו.</li></ul></div>
+ <h2>Conditioning</h2><div class="card"><ul><li>שני אימוני conditioning בשבוע לאחר חזרה בטוחה. שבוע 2: ללא מטקון עצים, רכיבה קלה בלבד עד בירור.</li><li>ראשון: RPE 7–8 לכל היותר; שבוע 6: RPE 5–6.</li><li>שישי: שבוע 3 קאפ 20 דקות, RPE 8; שבוע 4 RPE 7–8; שבוע 5 RPE 8 — מדידת בסיס.</li><li>אינטרוולים 4x4: ארבע דקות RPE 8–9, שלוש דקות התאוששות פעילה. רק לאחר חזרה בטוחה, במקום מטקון שישי ולא בנוסף.</li></ul></div>
+ <h2>מעקב שבועי</h2><div class="card"><p class="note" style="margin-top:0">שינה, אנרגיה וכאב גב נרשמים בצ׳ק‑אין של כל אימון; RIR של המתח, וואטים/דופק באופניים ותוצאת המטקון — בשדות התוצאה. הטבלה המסכמת נמצאת בהתקדמות ← גרפים.</p></div>
  <h2>חלופות</h2><div class="card"><table><thead><tr><th>תרגיל</th><th>חלופה</th></tr></thead><tbody>${alts.map(a=>`<tr><td class="ltr">${a[0]}</td><td class="ltr">${a[1]}</td></tr>`).join('')}</tbody></table></div>
- <h2>ניהול עומסים ובטיחות</h2><div class="card alert"><ul><li>ירידה בביצועים או עייפות מתמשכת: להפחית 25–30% מהסטים ולוותר על המטקון. אין צורך להמתין לשבוע 6 אם נדרשת הפחתה מוקדמת.</li><li>כאב גב מתמשך מצדיק הערכת פיזיותרפיסט ספורט.</li><li>כאב מחמיר, מקרין, חולשה או נימול מחייבים עצירת התרגיל ובדיקה; הפרעה חדשה בשליטה על סוגרים או חוסר תחושה באזור האוכף מחייבים טיפול דחוף.</li><li>במהלך שימוש במונג׳רו: להקפיד על שתייה ואכילה מספקת. לא להתאמן בעצימות גבוהה עם סחרחורת, הקאות או התייבשות.</li></ul></div>`}
+ <h2>ניהול עומסים ובטיחות</h2><div class="card alert"><ul><li>ירידה בביצועים או עייפות מתמשכת: להפחית 25–30% מהסטים ולוותר על המטקון. אם יש עייפות מצטברת או החמרה בגב — להקדים Deload ולא לפצות על אימונים שהוחמצו.</li><li>כאב גב מתמשך מצדיק הערכת פיזיותרפיסט ספורט.</li><li>כאב מחמיר, מקרין, חולשה או נימול מחייבים עצירת התרגיל ובדיקה; חולשה חדשה ברגליים, אובדן תחושה באזור האוכף או הפרעה בשליטה בסוגרים מחייבים הערכה דחופה.</li><li>במהלך שימוש במונג׳רו: להקפיד על שתייה ואכילה מספקת. לא להתאמן בעצימות גבוהה עם סחרחורת, הקאות או התייבשות.</li></ul></div>`}
 function render(){chips();header();$('#m').innerHTML=tab==='sum'?sumView():tab==='s'?session():tab==='w'?weekView():tab==='p'?progress():guide();document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));mount()}
 
 // timer
@@ -601,7 +671,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.d){cur.d=+b.dataset.d;openSw=-1;render();return}
  if(b.dataset.t){tab=b.dataset.t;render();scrollTo(0,0);return}
  if(b.dataset.go){const[w,d]=b.dataset.go.split('-').map(Number);cur={w,d};tab='s';render();scrollTo(0,0);return}
- if(b.dataset.ck){const[i,j]=b.dataset.ck.split('-').map(Number);const ex=PLAN[cur.d].ex[i],L=ensure(cur.w,cur.d);const arr=L.sets[ex.n]??=[];const z=arr[j]??={};
+ if(b.dataset.ck){const[i,j]=b.dataset.ck.split('-').map(Number);const ex=PL(cur.w,cur.d).ex[i],L=ensure(cur.w,cur.d);const arr=L.sets[ex.n]??=[];const z=arr[j]??={};
   if(!z.ok){if(ex.k==='x'){const v=$('#x-'+i)?.value;L.res[ex.n]=v||L.res[ex.n]||''}else{const iw=$(`#i-${i}-${j}-w`),ir=$(`#i-${i}-${j}-r`);if(iw)z.w=iw.value||(isNaN(+iw.placeholder)?'':iw.placeholder);if(ir)z.r=ir.value||ir.placeholder}z.ok=true;z.ts=Date.now();startTimer(ex.r)}else z.ok=false;
   touch(cur.w,cur.d);const y=scrollY;render();scrollTo(0,y);return}
  if(b.dataset.wu){const L=ensure(cur.w,cur.d);L.wu??={};L.wu[b.dataset.wu]=!L.wu[b.dataset.wu];touch(cur.w,cur.d);const y=scrollY;render();scrollTo(0,y);return}
@@ -618,7 +688,7 @@ document.addEventListener('click',e=>{
  if(b.dataset.swo){openSw=+b.dataset.swo;const y=scrollY;render();scrollTo(0,y);return}
  if(b.dataset.swx){openSw=-1;const y=scrollY;render();scrollTo(0,y);return}
  if(b.dataset.swpick){$('#swin').value=b.dataset.swpick;return}
- if(b.dataset.swa||b.dataset.swr){const i=+(b.dataset.swa||b.dataset.swr),ex=PLAN[cur.d].ex[i],name=ex.n,L=ensure(cur.w,cur.d);L.sw??={};L.alt??={};L.alt[name]=false;
+ if(b.dataset.swa||b.dataset.swr){const i=+(b.dataset.swa||b.dataset.swr),ex=PL(cur.w,cur.d).ex[i],name=ex.n,L=ensure(cur.w,cur.d);L.sw??={};L.alt??={};L.alt[name]=false;
   if(b.dataset.swr){delete L.sw[name];if(S.swaps[name]&&swOf(name,cur.w,cur.d)!==name){delete S.swaps[name];S.st=Date.now();push('settings')}}
   else{const v=$('#swin').value.trim().slice(0,60);if(!v)return;
    if(b.dataset.sc==='one'){if(v===name)delete L.sw[name];else L.sw[name]=v}
@@ -638,15 +708,15 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
  const x=e.target,d=x.dataset;
- if(d.f){const ex=PLAN[cur.d].ex[+d.i],L=ensure(cur.w,cur.d);const arr=L.sets[ex.n]??=[];const z=arr[+d.j]??={};z[d.f]=x.value;touch(cur.w,cur.d)}
- else if(d.xr!==undefined){const ex=PLAN[cur.d].ex[+d.xr];ensure(cur.w,cur.d).res[ex.n]=x.value;touch(cur.w,cur.d)}
- else if(d.tx!==undefined){const ex=PLAN[cur.d].ex[+d.tx];ensure(cur.w,cur.d).res[ex.n]=x.value;touch(cur.w,cur.d)}
+ if(d.f){const ex=PL(cur.w,cur.d).ex[+d.i],L=ensure(cur.w,cur.d);const arr=L.sets[ex.n]??=[];const z=arr[+d.j]??={};z[d.f]=x.value;touch(cur.w,cur.d)}
+ else if(d.xr!==undefined){const ex=PL(cur.w,cur.d).ex[+d.xr];ensure(cur.w,cur.d).res[ex.n]=x.value;touch(cur.w,cur.d)}
+ else if(d.tx!==undefined){const ex=PL(cur.w,cur.d).ex[+d.tx];ensure(cur.w,cur.d).res[ex.n]=x.value;touch(cur.w,cur.d)}
  else if(d.wlh){const L=wkey(d.wlh);L.wl??={};L.wl.sh=x.value.replace(',','.');wtouch(d.wlh)}
  else if(x.id==='note'){ensure(cur.w,cur.d).note=x.value;touch(cur.w,cur.d)}
 });
 document.addEventListener('change',e=>{
  const x=e.target;
- if(x.dataset.rpe!==undefined){const ex=PLAN[cur.d].ex[+x.dataset.rpe];ensure(cur.w,cur.d).rpe[ex.n]=x.value;touch(cur.w,cur.d)}
+ if(x.dataset.rpe!==undefined){const ex=PL(cur.w,cur.d).ex[+x.dataset.rpe];ensure(cur.w,cur.d).rpe[ex.n]=x.value;touch(cur.w,cur.d)}
  if(x.id==='upf'&&x.files?.[0]){x.files[0].text().then(t=>{const ta=$('#impt');ta.style.display='';ta.value=t;$('#imp').click()});return}
  if(x.id==='exsel'){sel=x.value;render();return}
  if(x.id==='start'&&x.value){S.start=x.value;S.st=Date.now();persist();push('settings');cur={...todayWD()};render()}
