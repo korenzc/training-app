@@ -174,7 +174,7 @@ tr[data-sel]{cursor:pointer}tr[data-sel]:active{background:var(--soft)}
 {
 const DN=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
 const DS=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
-const PH=['הסתגלות','חזרה הדרגתית','התקדמות','התקדמות','התקדמות · מדידת בסיס','הפחתת עומס'];
+const PH=['הסתגלות','התקדמות','התקדמות','התקדמות','התקדמות · מדידת בסיס','הפחתת עומס'];
 // kinds: w=kg+reps, b=reps, t=seconds, m=kg+meters, x=protocol (check), f=free text
 const E=(n,s,r,k,o={})=>({n,s:s.split(' '),r,k,...o});
 const P1={
@@ -243,20 +243,20 @@ const WU1={
 5:['5 דקות אירובי קל','2 סבבים: 10 סקוואטים · 6 משיכות שכמות · 15 שניות Hollow Hold · 30 קפיצות חבל רגילות']};
 
 // ---- block 01, weeks 2–6 (hybrid CrossFit)
-const RPE=(a,b)=>['','5',a,a,a,b||'≤6'];
+const RPE=(a,b)=>['',a,a,a,a,b||'≤6'];
 const P2={
 0:{name:'Strength A',sub:'+ short metcon',notes:'משך יעד 75–90 דקות, ייתכן יותר עם מנוחות מלאות. כל המשקלים בק״ג; המשקלים המוצעים מותנים בחזרה מוצלחת. משקלי דאמבלים — לכל יד. שבוע 6: 1–2 סטים לתרגיל, 10–20% פחות ממשקל שבוע 5, RPE עד 6.',
- ex:[E('CMJ','- - 3x3 3x3 3x3 2x3',90,'b',{note:'איכות — כל קפיצה מקסימלית ונקייה.'}),
- E('Back Squat','- 2x5 4x5 4x5 4x5 2x5',180,'w',{rpe:RPE('7'),ref:['','','75–85','85–90','90–95',''],inc:2.5,main:1}),
- E('DB Bench Press','- 2x8 4x8 4x8 4x8 2x8',150,'w',{rpe:RPE('7–8'),ref:['','','22–24','24–26','26',''],inc:2,main:1,note:'משקל לכל יד.'}),
- E('Weighted Pull-up','- 2x3 3x3 3x3 3x3 2x3',180,'w',{rpe:RPE('7–8'),ref:['','','+5–10','+10','+10–12.5',''],inc:1.25,main:1,note:'משקל נוסף בק״ג.'}),
- E('Bulgarian Split Squat','- 1x8 2x8 2x8 2x8 1x8',120,'w',{rpe:RPE('7'),ref:['','','8–12','12','12–14',''],inc:2,note:'חזרות לכל רגל.'}),
- E('Chest Supported Row','- 2x10 3x10 3x10 3x10 2x10',120,'w',{rpe:RPE('8'),ref:['','','16–20','20','20–22',''],inc:2}),
- E('Lateral Raise','- 1x12–15 2x12–15 2x12–15 2x12–15 1x12–15',90,'w',{rpe:RPE('8'),ref:['','','8','8–9','9',''],inc:1}),
- E('Biceps Curl','- 1x10–12 2x10–12 2x10–12 2x10–12 1x10–12',90,'w',{rpe:RPE('8'),ref:['','','10','10','10–12',''],inc:1}),
+ ex:[E('CMJ','- 3x3 3x3 3x3 3x3 2x3',90,'b',{note:'איכות — כל קפיצה מקסימלית ונקייה.'}),
+ E('Back Squat','- 4x5 4x5 4x5 4x5 2x5',180,'w',{rpe:RPE('7'),ref:['','','75–85','85–90','90–95',''],inc:2.5,main:1}),
+ E('DB Bench Press','- 4x8 4x8 4x8 4x8 2x8',150,'w',{rpe:RPE('7–8'),ref:['','','22–24','24–26','26',''],inc:2,main:1,note:'משקל לכל יד.'}),
+ E('Weighted Pull-up','- 3x3 3x3 3x3 3x3 2x3',180,'w',{rpe:RPE('7–8'),ref:['','','+5–10','+10','+10–12.5',''],inc:1.25,main:1,note:'משקל נוסף בק״ג.'}),
+ E('Bulgarian Split Squat','- 2x8 2x8 2x8 2x8 1x8',120,'w',{rpe:RPE('7'),ref:['','','8–12','12','12–14',''],inc:2,note:'חזרות לכל רגל.'}),
+ E('Chest Supported Row','- 3x10 3x10 3x10 3x10 2x10',120,'w',{rpe:RPE('8'),ref:['','','16–20','20','20–22',''],inc:2}),
+ E('Lateral Raise','- 2x12–15 2x12–15 2x12–15 2x12–15 1x12–15',90,'w',{rpe:RPE('8'),ref:['','','8','8–9','9',''],inc:1}),
+ E('Biceps Curl','- 2x10–12 2x10–12 2x10–12 2x10–12 1x10–12',90,'w',{rpe:RPE('8'),ref:['','','10','10','10–12',''],inc:1}),
  E('Dead Bug','- 2x6 2x6 2x6 2x6 1x6',60,'b',{note:'לכל צד, קל.'}),
  E('Side Plank','- 2x20 2x20 2x20 2x20 1x20',60,'t',{note:'שניות, לכל צד, קל.'}),
- E('Short metcon','-|Deferred / easy bike|AMRAP 10: 10 cal bike / 8 push-ups / 10 step-ups|EMOM 12: bike / push-ups / step-ups (8–10 each)|AMRAP 10: 10 cal bike / 8 push-ups / 10 step-ups (repeat W3)|AMRAP 8 easy: 8 cal bike / 6 push-ups / 8 air squats',0,'x',{unit:'תוצאה',rpe:['','','7–8','7–8','7–8','5–6'],wn:['','שבוע 2: ללא מטקון עצים — רכיבה קלה בלבד.','','','','']})]},
+ E('Short metcon','-|Deferred / easy bike|AMRAP 10: 10 cal bike / 8 push-ups / 10 step-ups|EMOM 12: bike / push-ups / step-ups (8–10 each)|AMRAP 10: 10 cal bike / 8 push-ups / 10 step-ups (repeat W3)|AMRAP 8 easy: 8 cal bike / 6 push-ups / 8 air squats',0,'x',{unit:'תוצאה',rpe:['','','7–8','7–8','7–8','5–6'],})]},
 1:{name:'Weightlifting A',sub:'+ pulling skills',warm:'הנפות לפי המאמן. לתאם את נפח הסקוואטים והמשיכות עם אימון ראשון. אין מטקון נוסף.',notes:'התקדמות במשיכות רק לאחר שליטה בתנועה.',focus:['','יעילות קיפינג','גובה משיכה','חזרות C2B בודדות','חיבור חזרות','חצי נפח'],
  ex:[E('Clean & Snatch (מאמן)','',0,'f',{note:'תוכן ההנפות נקבע ע״י המאמן. רשום כאן משקלים והערות.'}),
  E('Hollow Hold','- 2x20 2x20 2x20 2x20 1x20',45,'t',{note:'שניות.'}),
@@ -268,16 +268,16 @@ const P2={
 2:{name:'Aerobic base',warm:'5 דקות חימום, רכיבה רציפה, 5 דקות שחרור. Zone 2 לפי מבחן דיבור, RPE 3–4. קדנס מוצע 75–85 RPM בהתנגדות נמוכה יותר מאימון קודם.',notes:'לעקוב אחר דופק, וואטים, קדנס, RPE ועייפות ברגליים. אין טווח דופק אישי מאומת.',
  ex:[E('Zone 2','-|Easy / symptom dependent|Zone 2 continuous ride|Zone 2 continuous ride|Zone 2 continuous ride|Deload ride',0,'x',{tot:['','20–40',45,50,55,30],tu:'min',unit:'דקות · וואט · דופק'})]},
 3:{name:'Strength B',sub:'+ pull-up endurance',notes:'אין להחזיר את שלושת תרגילי הרגליים יחד בשלב הראשון. לא להעלות סקוואט ודדליפט באותו שבוע; הטווחים הם תקרה מוצעת, לא חובה. שבוע 6: חצי נפח, RPE עד 6.',
- ex:[E('Seated Box Jump','- - 3x3 3x3 3x3 2x3',90,'b',{note:'איכות.'}),
- E('Front Squat','- 2x4 3x4 3x4 3x4 2x4',180,'w',{rpe:RPE('7'),ref:['','','65–75','75–80','80–85',''],inc:2.5,main:1}),
- E('Deadlift','- 2x4 3x4 3x4 3x4 2x4',210,'w',{rpe:RPE('5–6'),ref:['','','60–80','80–90','90–100',''],inc:2.5,main:1}),
- E('Strict Press','- 2x6 3x6 3x6 3x6 2x6',150,'w',{rpe:RPE('7–8'),ref:['','','35–40','40','40–45',''],inc:1.25,main:1}),
- E('Pull-up endurance','-|EMOM 6–10 min × 2–3 reps (after clearance)|EMOM 12 min × 3 reps (only if 10×3 felt easy)|EMOM 10 min, alternating 3 / 4 reps|EMOM 10 min × 4 reps|EMOM 8 min × 2 reps',0,'x',{tot:['','12–30',36,35,40,16],tu:'reps',unit:'חזרות · RIR',note:'Strict pull-ups. לשמור 1–2 חזרות ברזרבה (RIR); אם לא — חוזרים שלב.'}),
- E('Strict Dips','- 2x6–8 3x6–8 3x6–8 3x6–8 2x6–8',120,'b',{rpe:RPE('7–8')}),
- E('Single Leg DB RDL','- 1x8 2x8 2x8 2x8 1x8',120,'w',{rpe:RPE('6'),ref:['','','8–12','12','12–14',''],inc:2,note:'עם תמיכה ביד, לכל רגל.'}),
- E('Lateral Raise','- 1x12–15 2x12–15 2x12–15 2x12–15 1x12–15',90,'w',{rpe:RPE('8'),ref:['','','6–8','8','8',''],inc:1}),
- E('Rear Delt Fly','- 1x12–15 2x12–15 2x12–15 2x12–15 1x12–15',90,'w',{rpe:RPE('8'),ref:['','','6','6','6',''],inc:1}),
- E('DB Triceps Ext.','- 1x10–12 2x10–12 2x10–12 2x10–12 1x10–12',90,'w',{rpe:RPE('8'),ref:['','','10','12','12',''],inc:1}),
+ ex:[E('Seated Box Jump','- 3x3 3x3 3x3 3x3 2x3',90,'b',{note:'איכות.'}),
+ E('Front Squat','- 3x4 3x4 3x4 3x4 2x4',180,'w',{rpe:RPE('7'),ref:['','','65–75','75–80','80–85',''],inc:2.5,main:1}),
+ E('Deadlift','- 3x4 3x4 3x4 3x4 2x4',210,'w',{rpe:RPE('5–6'),ref:['','','60–80','80–90','90–100',''],inc:2.5,main:1}),
+ E('Strict Press','- 3x6 3x6 3x6 3x6 2x6',150,'w',{rpe:RPE('7–8'),ref:['','','35–40','40','40–45',''],inc:1.25,main:1}),
+ E('Pull-up endurance','-|EMOM 6–10 min × 2–3 reps |EMOM 12 min × 3 reps (only if 10×3 felt easy)|EMOM 10 min, alternating 3 / 4 reps|EMOM 10 min × 4 reps|EMOM 8 min × 2 reps',0,'x',{tot:['','12–30',36,35,40,16],tu:'reps',unit:'חזרות · RIR',note:'Strict pull-ups. לשמור 1–2 חזרות ברזרבה (RIR); אם לא — חוזרים שלב.'}),
+ E('Strict Dips','- 3x6–8 3x6–8 3x6–8 3x6–8 2x6–8',120,'b',{rpe:RPE('7–8')}),
+ E('Single Leg DB RDL','- 2x8 2x8 2x8 2x8 1x8',120,'w',{rpe:RPE('6'),ref:['','','8–12','12','12–14',''],inc:2,note:'עם תמיכה ביד, לכל רגל.'}),
+ E('Lateral Raise','- 2x12–15 2x12–15 2x12–15 2x12–15 1x12–15',90,'w',{rpe:RPE('8'),ref:['','','6–8','8','8',''],inc:1}),
+ E('Rear Delt Fly','- 2x12–15 2x12–15 2x12–15 2x12–15 1x12–15',90,'w',{rpe:RPE('8'),ref:['','','6','6','6',''],inc:1}),
+ E('DB Triceps Ext.','- 2x10–12 2x10–12 2x10–12 2x10–12 1x10–12',90,'w',{rpe:RPE('8'),ref:['','','10','12','12',''],inc:1}),
  E('Suitcase Carry','- 2x25 2x25 2x25 2x25 1x25',60,'m',{inc:2,note:'מטרים, לכל צד, קל.'}),
  E('Bird Dog','- 2x8 2x8 2x8 2x8 1x8',60,'b',{note:'לכל צד, קל.'})]},
 4:{name:'Weightlifting B',sub:'+ HSPU / DU',warm:'הנפות לפי המאמן. אם נפח Jerk או Push Press גבוה, להפחית את עבודת עמידת הידיים.',notes:'HSPU: לפחות חזרה אחת ברזרבה; הפרוגרשן נדחה אם החזרה לאימונים מתעכבת.',
@@ -292,7 +292,7 @@ const P2={
  E('Kipping Knee Raises','- 2x6 2x6 2x6 2x6 2x6',60,'b'),
  E('Toes to Bar','- 3x3 3x3 3x3 3x3 3x3',90,'b'),
  E('DU practice','-|5 min|5 min|5 min|5 min|5 min',0,'x',{unit:'רצף DU מקסימלי'}),
- E('Metcon','-|4x4 min BikeErg: 4 min RPE 8–9 / 3 min active recovery|5 RFT, cap 20: 250 m row / 10 DB hang power cleans / 10 step-ups / 6 burpees|AMRAP 25: 15 cal bike / 12 wall balls / 10 push-ups / 5 TTB / 20 DU or 40 SU|AMRAP 15: 12 cal row / 5 TTB / 10 wall balls / 6 burpees|EMOM 12: 8 cal bike / 10 air squats / 6 push-ups',0,'x',{unit:'תוצאה',rpe:['','8–9','8','7–8','8','5–6'],wn:['','שבוע 2: ללא מטקון עצים — רכיבה קלה בלבד עד בירור. האינטרוולים רק לאחר חזרה בטוחה.','קאפ 20 דקות.','','מדידת בסיס.','']})]},
+ E('Metcon','-|4x4 min BikeErg: 4 min RPE 8–9 / 3 min active recovery|5 RFT, cap 20: 250 m row / 10 DB hang power cleans / 10 step-ups / 6 burpees|AMRAP 25: 15 cal bike / 12 wall balls / 10 push-ups / 5 TTB / 20 DU or 40 SU|AMRAP 15: 12 cal row / 5 TTB / 10 wall balls / 6 burpees|EMOM 12: 8 cal bike / 10 air squats / 6 push-ups',0,'x',{unit:'תוצאה',rpe:['','8–9','8','7–8','8','5–6'],wn:['','','קאפ 20 דקות.','','מדידת בסיס.','']})]},
 6:{name:'Rest',warm:'',notes:'שבת מנוחה. אם יש עייפות מצטברת או החמרה בגב, להקדים Deload ולא לנסות לפצות על אימונים שהוחמצו.',ex:[]}};
 const SEC2={0:['קפיצות','כוח','כוח','כוח','אקססוריז','אקססוריז','אקססוריז','אקססוריז','ליבה','ליבה','מטקון'],
 1:['הנפות','סקילים','סקילים','סקילים','סקילים','סקילים','אירובי'],2:['אירובי'],
@@ -302,7 +302,7 @@ const WU2={0:['4 דקות BikeErg','2 סבבים: 10 סקוואטים · 10 גש
 3:['4 דקות BikeErg','2 סבבים: 10 גשר ישבן · 8 סקוואטים · 6 Bird Dog לכל צד · 10 Scapular Push-ups · 30 שניות מתיחת Front Rack','סטים מדורגים לפני סקוואט ודדליפט'],
 5:['4 דקות אופניים או חתירה','2 סבבים: 10 Air Squats · 6 Inchworms · 10 Scapular Pull-ups · 30 Single Unders']};
 const PL=(w,d)=>(w>=2?P2:P1)[d],SECf=(w,d)=>(w>=2?SEC2:SEC1)[d],WUf=(w,d)=>(w>=2?WU2:WU1)[d];
-const WEEKNOTE={2:'<b>שבוע 2 — חזרה הדרגתית אחרי התלקחות הגב.</b> מומלץ להיבדק לפני חזרה להרמות עם משקל; עד אז הליכה או רכיבה קלה ותנועה ללא החמרה בלבד. לאחר אישור: כמחצית הנפח (כפי שמופיע כאן), RPE 5 לכל היותר, בלי קפיצות או מטקון עצים, להחזיר סקוואט, דדליפט ו‑RDL בנפרד. אם הכאב מחמיר בזמן האימון או למחרת — להפחית עומס. חולשה חדשה ברגליים, אובדן תחושה באזור האוכף או הפרעה בשליטה בסוגרים מחייבים הערכה דחופה.',
+const WEEKNOTE={w2:'<b>שבוע 2 — חזרה הדרגתית אחרי התלקחות הגב.</b> מומלץ להיבדק לפני חזרה להרמות עם משקל; עד אז הליכה או רכיבה קלה ותנועה ללא החמרה בלבד. לאחר אישור: כמחצית הנפח (כפי שמופיע כאן), RPE 5 לכל היותר, בלי קפיצות או מטקון עצים, להחזיר סקוואט, דדליפט ו‑RDL בנפרד. אם הכאב מחמיר בזמן האימון או למחרת — להפחית עומס. חולשה חדשה ברגליים, אובדן תחושה באזור האוכף או הפרעה בשליטה בסוגרים מחייבים הערכה דחופה.',
 6:'<b>שבוע 6 — הפחתת נפח ועצימות.</b> RPE עד 6, אין כשל. לתאם הפחתה גם בהנפות.'};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -504,7 +504,7 @@ function weekView(){
  return `<h2>מעקב ביצוע</h2>${g}
  ${logList()}
  <h2>חלוקת השבוע</h2><div class="card"><table><tbody>${rows}</tbody></table></div>
- <h2>שלבי הבלוק</h2><div class="card">${PH.map((p,i)=>`<div class="bar"><span>${i+1}</span><div class="b"><i style="width:${[60,45,80,90,100,40][i]}%;${i===5?'background:var(--acc)':''}"></i></div><span style="direction:rtl;text-align:right;font-weight:500">${p}</span></div>`).join('')}<p class="note">RPE 7 ≈ שלוש חזרות ברזרבה; RPE 8 ≈ שתיים.</p></div>
+ <h2>שלבי הבלוק</h2><div class="card">${PH.map((p,i)=>`<div class="bar"><span>${i+1}</span><div class="b"><i style="width:${[60,75,80,90,100,40][i]}%;${i===5?'background:var(--acc)':''}"></i></div><span style="direction:rtl;text-align:right;font-weight:500">${p}</span></div>`).join('')}<p class="note">RPE 7 ≈ שלוש חזרות ברזרבה; RPE 8 ≈ שתיים.</p></div>
  <h2>הגדרות</h2><div class="card"><div class="row" style="margin:0"><label for="start">תחילת הבלוק (יום ראשון)</label><input type="date" id="start" class="txt" value="${S.start}"></div>
  <p class="note">לפי התאריך הזה האפליקציה פותחת אוטומטית את השבוע והיום הנוכחיים.${t.raw>6?' הבלוק הסתיים — אפשר לקבוע תאריך התחלה חדש לבלוק הבא.':''}</p>
  <div class="row"><button class="btn" id="dl">שמור קובץ גיבוי</button><label class="btn alt" for="upf" style="display:inline-grid;place-items:center">טען קובץ גיבוי</label><input type="file" id="upf" accept=".json,application/json,text/plain" hidden></div>
@@ -648,9 +648,9 @@ function mount(){document.querySelectorAll('.cw').forEach(el=>{roC.observe(el);d
 function guide(){
  const alts=[['Back / Front Squat','Goblet / Pause Front Squat'],['Deadlift','Trap Bar / Block Pull'],['DB Bench / Dips','Barbell Bench / Parallel Bar Dips'],['Bulgarian / Row','Reverse Lunge / Chest Supported DB Row'],['Single Leg RDL','Slider Hamstring Curl / Assisted Nordic'],['Strict Press / HSPU','DB Press / Box Pike HSPU'],['TTB / C2B','Hanging Knee Raise / Banded C2B'],['Rear Delt / Triceps','Band Face Pull / DB Skull Crusher'],['Row / SkiErg / Wall Ball','Bike / Bike / Air Squat']];
  return `<div class="card"><b>Hybrid CrossFit · בלוק 01.</b> שבוע 1 בוצע לפי התוכנית המקורית; שבועות 2–6 (20.12.2026–23.1.2027) לפי התוכנית המעודכנת.</div>
- <h2>שבוע 2 — חזרה הדרגתית</h2><div class="card alert">${WEEKNOTE[2]}<p class="note">אין חובה להשלים את הבלוק לפי התאריך.</p></div>
+ 
  <h2>כללי התקדמות</h2><div class="card"><ul><li>שבועות 3–5: עלייה רק אם הטכניקה טובה, הכאב לא מחמיר וה‑RPE בטווח.</li><li>שבוע 6: הפחתת נפח ועצימות.</li><li>אין כשל. משקלי דאמבלים מצוינים לכל יד; יש לאמת מול הרישום שלך.</li><li>המשקל המוצע בכל תרגיל הוא תקרה מוצעת, לא חובה.</li><li>אפשר להחליף כל תרגיל בלחיצה על "החלף תרגיל" בכרטיס שלו.</li></ul></div>
- <h2>Conditioning</h2><div class="card"><ul><li>שני אימוני conditioning בשבוע לאחר חזרה בטוחה. שבוע 2: ללא מטקון עצים, רכיבה קלה בלבד עד בירור.</li><li>ראשון: RPE 7–8 לכל היותר; שבוע 6: RPE 5–6.</li><li>שישי: שבוע 3 קאפ 20 דקות, RPE 8; שבוע 4 RPE 7–8; שבוע 5 RPE 8 — מדידת בסיס.</li><li>אינטרוולים 4x4: ארבע דקות RPE 8–9, שלוש דקות התאוששות פעילה. רק לאחר חזרה בטוחה, במקום מטקון שישי ולא בנוסף.</li></ul></div>
+ <h2>Conditioning</h2><div class="card"><ul><li>שני אימוני conditioning בשבוע.</li><li>ראשון: RPE 7–8 לכל היותר; שבוע 6: RPE 5–6.</li><li>שישי: שבוע 3 קאפ 20 דקות, RPE 8; שבוע 4 RPE 7–8; שבוע 5 RPE 8 — מדידת בסיס.</li><li>אינטרוולים 4x4: ארבע דקות RPE 8–9, שלוש דקות התאוששות פעילה, במקום מטקון שישי ולא בנוסף.</li></ul></div>
  <h2>מעקב שבועי</h2><div class="card"><p class="note" style="margin-top:0">שינה, אנרגיה וכאב גב נרשמים בצ׳ק‑אין של כל אימון; RIR של המתח, וואטים/דופק באופניים ותוצאת המטקון — בשדות התוצאה. הטבלה המסכמת נמצאת בהתקדמות ← גרפים.</p></div>
  <h2>חלופות</h2><div class="card"><table><thead><tr><th>תרגיל</th><th>חלופה</th></tr></thead><tbody>${alts.map(a=>`<tr><td class="ltr">${a[0]}</td><td class="ltr">${a[1]}</td></tr>`).join('')}</tbody></table></div>
  <h2>ניהול עומסים ובטיחות</h2><div class="card alert"><ul><li>ירידה בביצועים או עייפות מתמשכת: להפחית 25–30% מהסטים ולוותר על המטקון. אם יש עייפות מצטברת או החמרה בגב — להקדים Deload ולא לפצות על אימונים שהוחמצו.</li><li>כאב גב מתמשך מצדיק הערכת פיזיותרפיסט ספורט.</li><li>כאב מחמיר, מקרין, חולשה או נימול מחייבים עצירת התרגיל ובדיקה; חולשה חדשה ברגליים, אובדן תחושה באזור האוכף או הפרעה בשליטה בסוגרים מחייבים הערכה דחופה.</li><li>במהלך שימוש במונג׳רו: להקפיד על שתייה ואכילה מספקת. לא להתאמן בעצימות גבוהה עם סחרחורת, הקאות או התייבשות.</li></ul></div>`}
