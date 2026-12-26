@@ -174,7 +174,7 @@ tr[data-sel]{cursor:pointer}tr[data-sel]:active{background:var(--soft)}
 {
 const DN=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
 const DS=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
-const PH=['הסתגלות לעומס מופחת','העמקת שליטה וטווח','העמסה זהירה','מעבר הדרגתי לכוח','בניית כוח מחדש','הערכת התקדמות בלי 1RM'];
+const PH=['הסתגלות לעומס מופחת','העמקת שליטה וטווח','דילואד','מעבר הדרגתי לכוח','בניית כוח מחדש','הערכת התקדמות בלי 1RM'];
 // kinds: w=kg+reps, b=reps, t=seconds, m=kg+meters, x=protocol (check), f=free text
 const E=(n,s,r,k,o={})=>({n,s:s.split(' '),r,k,...o});
 const P1={
@@ -294,8 +294,62 @@ const SEC2={0:['כוח','כוח','כוח','אקססוריז','אקססוריז',
 4:['הנפות','גימנסטיקה','גימנסטיקה','גימנסטיקה','גימנסטיקה'],5:['מטקון']};
 const PHYS=['5 דקות BikeErg','Banded FABER 90° · 2×8–10 לכל צד','Banded Hip Internal Rotation in Lunge 45° · 2×8–10 לכל צד, בקצב נשלט','Banded Hip Thrust · 2×8–10 · הפעלת ישבן בלי פיצוי בגב','Banded Clamshell · 2×8–10 · שליטה באגן'];
 const WU2={0:[...PHYS,'סטים מדורגים לפני סקוואט'],1:PHYS,3:[...PHYS,'סטים מדורגים לפני סקוואט ודדליפט'],4:PHYS};
-const PL=(w,d)=>(w>=2?P2:P1)[d],SECf=(w,d)=>(w>=2?SEC2:SEC1)[d],WUf=(w,d)=>(w>=2?WU2:WU1)[d];
-const WEEKNOTE={6:'<b>שבוע 6 — הערכת התקדמות בלי מבחן 1RM.</b> RPE עד 7, בלי כשל.'};
+// ---- week 3: approved full plan, deload chosen by athlete (27.12.2026–02.01.2027)
+const E3=(n,s,r,k,o={})=>E(n,k==='x'?'-|-|'+s:'- - '+s,r,k,{...o,rpe:o.rpe?['','',o.rpe]:undefined,ref:o.ref?['','',o.ref]:undefined});
+const DLN='המשקל המוצג הוא המשקל המתוכנן לפני התאמת הדילואד; את הפחתת המשקל והנפח בוחרים בעצמך.';
+const P3W={
+0:{name:'Strength A',sub:'+ metcon',notes:'התוכנית המלאה שאושרה, ללא הפחתת סטים או חזרות. '+DLN+' אין להתקדם בעומס אם הכאב מחמיר.',
+ ex:[E3('CMJ','3x3',75,'b',{note:'מנוחה 60–90 שניות, ללא החמרת כאב.'}),
+ E3('Back Squat','3x10',180,'w',{ref:'50',inc:2.5,main:1,note:DLN}),
+ E3('DB Bench Press','4x8',120,'w',{ref:'26',inc:2,main:1,note:'משקל לכל יד.'}),
+ E3('Weighted Pull-up','3x3',150,'w',{ref:'+12.5',inc:1.25,main:1,note:'Strict. משקל נוסף בק״ג. מנוחה 2–3 דק׳.'}),
+ E3('Strict Pull-up','2x5',90,'b'),
+ E3('Short metcon','EMOM 12 (4 rounds): 10–12 cal BikeErg / 10–12 push-ups / 12 box step-ups (low box, BW)',0,'x',{unit:'תוצאה',rpe:'6–7'}),
+ E3('Chest Supported Row','3x10',75,'w',{ref:'20',inc:2,note:'משקל לכל יד.'}),
+ E3('Lateral Raise','2x12',60,'w',{ref:'8–9',inc:1,note:'משקל לכל יד.'}),
+ E3('Biceps Curl','2x10',60,'w',{rpe:'7–8',inc:1}),
+ E3('Single Leg KB RDL','2x8',75,'w',{inc:2,note:'לכל צד, משקל לבחירה.'}),
+ E3('Lateral Step Down','2x10',60,'b',{note:'לכל צד, משקל גוף.'}),
+ E3('Side Plank','2x30–45',45,'t',{note:'שניות, לכל צד.'}),
+ E3('Band Pallof Press','3x10',45,'b',{rpe:'7',note:'לכל צד. החזקה של 2 שניות בידיים ישרות.'})]},
+1:{name:'Weightlifting A',sub:'+ gymnastics',warm:'חימום ופיזיותרפיה לפי הנחיות המטפל. אימון הנפות לפי המאמן.',notes:'DU — בדיקת תגובת הגב: 20 Single Unders ואז 3×3–5 Double Unders, מנוחה 45–60 שניות. ממשיכים רק ללא החמרה; אם הכתף נתקעת — מפסיקים את התנועה.',
+ ex:[E('Clean & Snatch (מאמן)','',0,'f',{note:'אימון הנפות לפי המאמן. רשום כאן משקלים והערות.'}),
+ E3('Beat Swing','2x8',45,'b'),
+ E3('Kipping Pull-up','4x5',75,'b'),
+ E3('Chest to Bar','4x2–3',90,'b'),
+ E3('DU practice','8 min — check: 20 single unders, then 3 × 3–5 DU',0,'x',{unit:'רצף DU מקסימלי'})]},
+2:{name:'Aerobic',warm:'BikeErg · התנגדות 3–4/10 · קצב 65–75 RPM · RPE 3–4, יכולת לדבר במשפטים מלאים.',notes:'פיזיותרפיה לפי ההנחיות.',
+ ex:[E('Zone 2','-|-|5 warm-up / 35 min steady @ 90–105 W / 5 cool-down',0,'x',{tot:['','',45],tu:'min',unit:'דקות · וואט · RPM · דופק'})]},
+3:{name:'Strength B',sub:'+ pull-up endurance + metcon',notes:'התוכנית המלאה שאושרה, ללא הפחתת סטים או חזרות. '+DLN+' אין להתקדם בעומס אם הכאב מחמיר.',
+ ex:[E3('Front Squat','3x10',150,'w',{ref:'45',inc:2.5,main:1,note:DLN+' מנוחה 2–3 דק׳.'}),
+ E3('Deadlift','2x6',150,'w',{ref:'65',inc:2.5,main:1,note:'מנוחה 2–3 דק׳.'}),
+ E3('Strict Press','3x10',150,'w',{ref:'40',inc:1.25,main:1,note:'מנוחה 2–3 דק׳.'}),
+ E3('Ring Dips','3x4',105,'b',{note:'מנוחה 90–120 שניות.'}),
+ E3('Pull-up endurance','EMOM 10 min × 3 strict reps',0,'x',{tot:['','',30],tu:'reps',unit:'חזרות · RIR'}),
+ E3('Metcon','AMRAP 10: 10 cal BikeErg / 12 air squats / 30 sec DU',0,'x',{unit:'סבבים',rpe:'6–7',note:'DU מותנה בתגובת הגב; חלופה: SkiErg ללא כאב.'}),
+ E3('Lateral Raise','2x12',60,'w',{ref:'8–9',inc:1,note:'משקל לכל יד.'}),
+ E3('Rear Delt Fly','2x12',60,'w',{rpe:'7–8',inc:1}),
+ E3('Triceps Extension','2x12',60,'w',{rpe:'7–8',inc:1}),
+ E3('Single Leg KB RDL','2x8',75,'w',{inc:2,note:'לכל צד, משקל לבחירה.'}),
+ E3('Lateral Step Down','2x10',60,'b',{note:'לכל צד, משקל גוף.'}),
+ E3('Side Plank','2x30–45',45,'t',{note:'שניות, לכל צד.'}),
+ E3('Dead Bug','2x8',45,'b',{note:'לכל צד.'})]},
+4:{name:'Weightlifting B',sub:'+ handstand / core',warm:'חימום ופיזיותרפיה לפי ההנחיות. אימון הנפות לפי המאמן.',notes:'שומרים על איכות החזרות ב‑TTB. DU בהתאם לתגובת הגב.',
+ ex:[E('Clean & Snatch (מאמן)','',0,'f',{note:'אימון הנפות לפי המאמן. רשום כאן משקלים והערות.'}),
+ E3('Wall Handstand Hold','3x35',60,'t',{note:'שניות.'}),
+ E3('Strict HSPU','4x4',90,'b',{note:'עם AbMat — אותו AbMat כמו בשבוע הקודם.'}),
+ E3('Toes to Bar','4x6',80,'b',{note:'מנוחה 75–90 שניות.'}),
+ E3('DU practice','8 min',0,'x',{unit:'רצף DU מקסימלי'})]},
+5:{name:'Rest',warm:'',notes:'שישי — מנוחה והתאוששות.',ex:[]},
+6:{name:'Rest',warm:'',notes:'שבת — מנוחה והתאוששות.',ex:[]}};
+const SEC3={0:['קפיצות','כוח','כוח','כוח','כוח','מטקון','אקססוריז','אקססוריז','אקססוריז','פיזיותרפיה','פיזיותרפיה','ליבה','ליבה'],
+1:['הנפות','גימנסטיקה','גימנסטיקה','גימנסטיקה','גימנסטיקה'],2:['אירובי'],
+3:['כוח','כוח','כוח','כוח','סבולת מתח','מטקון','אקססוריז','אקססוריז','אקססוריז','פיזיותרפיה','פיזיותרפיה','ליבה','ליבה'],
+4:['הנפות','גימנסטיקה','גימנסטיקה','גימנסטיקה','גימנסטיקה']};
+const PHYS3=['4 דקות BikeErg','FABER 90° · 2×8–10 עם גומייה','Internal Rotation 45° · 2×8–10 עם גומייה','Hip Thrust · 2×8–10 עם גומייה','Clamshell · 2×8–10 עם גומייה'];
+const WU3={0:PHYS3,3:PHYS3};
+const PL=(w,d)=>(w===3?P3W:w>=2?P2:P1)[d],SECf=(w,d)=>(w===3?SEC3:w>=2?SEC2:SEC1)[d],WUf=(w,d)=>(w===3?WU3:w>=2?WU2:WU1)[d];
+const WEEKNOTE={3:'<b>שבוע 3 — דילואד (27.12–2.1).</b> זו התוכנית המלאה שאושרה, ללא הפחתת סטים או חזרות. המשקלים המוצגים הם המשקלים המתוכננים לפני התאמת הדילואד — את הפחתת המשקל והנפח השבוע בוחרים בעצמך. אין להתקדם בעומס אם הכאב מחמיר. שישי ושבת מנוחה.',6:'<b>שבוע 6 — הערכת התקדמות בלי מבחן 1RM.</b> RPE עד 7, בלי כשל.'};
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
@@ -346,7 +400,7 @@ for(const key in S.logs)mig(S.logs[key]);
 let openSw=-1;
 const sDate=(w,d)=>log(w,d)?.date||(()=>{const x=pd(S.start);x.setDate(x.getDate()+(w-1)*7+d);return ymd(x)})();
 function swOf(name,w,d){const L=log(w,d);if(L?.sw?.[name])return L.sw[name];if(L?.alt?.[name]&&ALT[name])return ALT[name];const g=S.swaps?.[name];if(g&&sDate(w,d)>=g.from)return g.to;return name}
-function exNames(){const n=new Set();for(const PP of [P1,P2])for(const d in PP)for(const e of PP[d].ex)if(e.k!=='f'&&e.k!=='x')n.add(e.n);for(const v of Object.values(ALT))v.split(' / ').forEach(x=>n.add(x));
+function exNames(){const n=new Set();for(const PP of [P1,P2,P3W])for(const d in PP)for(const e of PP[d].ex)if(e.k!=='f'&&e.k!=='x')n.add(e.n);for(const v of Object.values(ALT))v.split(' / ').forEach(x=>n.add(x));
  for(const g of Object.values(S.swaps||{}))n.add(g.to);for(const L of Object.values(S.logs))for(const v of Object.values(L.sw||{}))if(v)n.add(v);
  ['Hanging Knee Raise','Toes to Bar','Ab Wheel','V-ups','Hollow Hold','Cable Crunch','Goblet Squat','Leg Press','Hip Thrust','Romanian Deadlift','Barbell Bench Press','Incline DB Press','Push-ups','Lat Pulldown','Barbell Row','Cable Row','Face Pull','Hammer Curl','Cable Triceps Pushdown','Farmers Carry','Copenhagen Plank'].forEach(x=>n.add(x));
  return [...n].sort()}
@@ -581,11 +635,11 @@ function perfView(){
  // weekly volume
  const vol=[1,2,3,4,5,6].map(w=>{let v=0,n=0;for(const z of sets)if(z.wk===w&&!z.m){v+=z.w*z.r;n++}return{v,n}});const vm=Math.max(1,...vol.map(x=>x.v));
  let doneN=0;for(let w=1;w<=6;w++)for(let d=0;d<6;d++)if(log(w,d)?.done)doneN++;
- const mets=[1,2,3,4,5,6].map(w=>{const r=log(w,5)?.res?.Metcon;return `<tr><td>${w}</td><td class="ltr">${esc((PL(w,5).ex.find(e=>e.n==='Metcon')?.s.join(' ').split('|')[w-1]||'').split(':')[0])}</td><td>${esc(r||'–')}</td></tr>`}).join('');
+ const mets=[1,2,3,4,5,6].map(w=>{const md=PL(w,5).ex.some(e=>e.n==='Metcon')?5:3;const r=log(w,md)?.res?.Metcon;return `<tr><td>${w}</td><td class="ltr">${esc((PL(w,md).ex.find(e=>e.n==='Metcon')?.s.join(' ').split('|')[w-1]||'').split(':')[0])}</td><td>${esc(r||'–')}</td></tr>`}).join('');
  const z2=[1,2,3,4,5,6].map(w=>{const r=log(w,2)?.res?.['Zone 2'];return `<tr><td>${w}</td><td class="ltr">${PL(w,2).ex[0].tot[w-1]} min</td><td>${esc(r||'–')}</td></tr>`}).join('');
 
  const wk=[2,3,4,5,6].map(w=>{const ws=[0,1,2,3,4,5].map(d=>log(w,d)?.wl).filter(Boolean);const av=f=>{const v=ws.map(x=>x[f]).filter(x=>x!=null&&x!=='').map(Number);return v.length?r1(v.reduce((a,b)=>a+b)/v.length):'–'};
-  return `<tr><td>${w}</td><td>${av('sh')} / ${av('en')}</td><td>${av('bp')}</td><td>${esc(log(w,3)?.res?.['Pull-up endurance']||'–')}</td><td>${esc(log(w,2)?.res?.['Zone 2']||'–')}</td><td>${esc(log(w,5)?.res?.Metcon||'–')}</td></tr>`}).join('');
+  return `<tr><td>${w}</td><td>${av('sh')} / ${av('en')}</td><td>${av('bp')}</td><td>${esc(log(w,3)?.res?.['Pull-up endurance']||'–')}</td><td>${esc(log(w,2)?.res?.['Zone 2']||'–')}</td><td>${esc(log(w,5)?.res?.Metcon||log(w,3)?.res?.Metcon||'–')}</td></tr>`}).join('');
  return `<div class="row" style="margin:14px 0 0"><label for="exsel">תרגיל</label><select id="exsel" style="flex:1">${R.map(x=>`<option ${x.name===sel?'selected':''}>${esc(x.name)}</option>`).join('')||'<option>–</option>'}</select></div>
  ${detail}
  <h2>נפח שבועי</h2><div class="card"><div class="bars">${vol.map((x,i)=>`<div class="bar"><span>ש׳${i+1}</span><div class="b"><i style="width:${x.v?Math.max(4,x.v/vm*100):0}%;${i===5?'background:var(--acc)':''}"></i></div><span>${x.v>=1000?r1(x.v/1000)+'t':Math.round(x.v)}</span></div>`).join('')}</div>
@@ -640,7 +694,7 @@ function mount(){document.querySelectorAll('.cw').forEach(el=>{roC.observe(el);d
 function guide(){
  const alts=[['Back / Front Squat','Goblet / Pause Front Squat'],['Deadlift','Trap Bar / Block Pull'],['DB Bench / Ring Dips','Barbell Bench / Parallel Bar Dips'],['Bulgarian / DB Row','Reverse Lunge / Chest Supported DB Row'],['Single Leg KB RDL','Slider Hamstring Curl / Assisted Nordic'],['Strict Press / HSPU','DB Press / Box Pike HSPU'],['TTB / C2B','Hanging Knee Raise / Banded C2B'],['Rear Delt / Triceps','Band Face Pull / DB Skull Crusher']];
  const rpe=[['סקוואטים ודדליפט','RPE 5–6 בתחילת הבלוק'],['פלג גוף עליון מורכב','RPE 7–8 בתנאי התאוששות טובה'],['בידוד','RPE ~8 ללא פגיעה בטכניקה'],['תרגילי שיקום','RPE 5–6 או לפי הפיזיותרפיסט'],['הנפות','RPE 5–6 לפי המאמן'],['מטקון','RPE 7–8 רק אם אין החמרה']];
- return `<div class="card"><b>קרוספיט, כוח ושיקום · 6 שבועות.</b> שימור כוח ומסת שריר, חיזוק יציבות האגן והגב, התקדמות בהנפות ובגימנסטיקה ושיפור כושר קרוספיט — תוך ניהול עומסים מבוקר. שבוע 1 בוצע לפי התוכנית המקורית; שבועות 2–6 לפי התוכנית הזו.</div>
+ return `<div class="card"><b>קרוספיט, כוח ושיקום · 6 שבועות.</b> שימור כוח ומסת שריר, חיזוק יציבות האגן והגב, התקדמות בהנפות ובגימנסטיקה ושיפור כושר קרוספיט — תוך ניהול עומסים מבוקר. שבוע 1 בוצע לפי התוכנית המקורית; שבועות 2–6 לפי התוכנית הזו, ושבוע 3 (27.12–2.1) הוא שבוע דילואד: התוכנית המלאה עם המשקלים המתוכננים, ואת ההפחתה בוחרים בעצמך. חמישה אימונים, מטקון בראשון וברביעי, ושישי ושבת מנוחה.</div>
  <h2>סדרי עדיפויות</h2><div class="card"><ol><li><b>שליטה בתסמיני הגב</b> — אימונים ללא החמרה משמעותית במהלך האימון וביממה שאחריו.</li><li><b>שיקום ויציבות</b> — עקביות בתרגילי הפיזיותרפיסט והפחתת עומס כשצריך.</li><li><b>שימור כוח ומסת שריר</b> — שני אימוני כוח ואימון איכותי בגירעון קלורי.</li><li><b>מיומנות</b> — הנפות, C2B, HSPU, TTB ו‑DU בנפח שמאפשר ביצוע איכותי.</li><li><b>כושר קרוספיט</b> — אירובי ממושך ומטקון שבועי.</li></ol></div>
  <h2>פרוטוקול הכנה</h2><div class="card"><p class="note" style="margin-top:0">לפני Strength A / B ו‑Weightlifting A / B: 5 דקות חימום כללי ואחריו Banded FABER 90°, Banded Hip IR in Lunge 45°, Banded Hip Thrust ו‑Banded Clamshell — 2×8–10 כל אחד. מיקום הגומייה וטווחי התנועה לפי הפיזיותרפיסט; אין צורך להגיע לכשל.</p></div>
  <h2>שיקום אחרי כוח — פעמיים בשבוע</h2><div class="card"><ul><li>Single Leg KB RDL — 3×8–10 לכל רגל, עומס קל ומבוקר.</li><li>Lateral Step Down — 3×8–10 לכל רגל, ברך ואגן בשליטה.</li></ul><p class="note">ה‑Single Leg RDL הוא רכיב השיקום ולא עוד תרגיל כוח; נפח הבולגרי הופחת בהתאם.</p></div>
